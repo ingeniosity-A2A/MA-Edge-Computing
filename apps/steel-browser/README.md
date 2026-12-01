@@ -5,6 +5,8 @@ Chrome DevTools Protocol endpoint (`:9223`) — runs on the edge host and is
 reached over the tailnet. Nothing here is exposed publicly.
 
 ```sh
+chmod +x launch-stack.sh   # git stores shell scripts here as 100644
+
 # loopback only
 ./launch-stack.sh
 
