@@ -1,0 +1,101 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// tailnet-policy.live.hujson — access policy for tail5f91a8.ts.net
+//
+// Exact snapshot of the ACTIVE policy, read from the Tailscale API at
+// 2026-12-01T22:05Z. HuJSON, so the reasoning sits next to the rules. Apply by
+// pasting into the admin console (Access controls → policy file) or replacing
+// wholesale through the API.
+//
+// This is NOT the same policy as ./tailnet-policy.hujson. That file is a
+// proposed deny-by-default design for rustunnel; this one is what the tailnet
+// enforces today. TAILNET-STATE.md records the difference. Read that before
+// swapping either file into the console — a policy that is wrong removes access
+// rather than adding it.
+//
+// hosts aliases are deliberate: three outages came from a raw 100.x address in
+// a grant going stale when a device re-registered. Never put a raw tailnet IP
+// in a grant again.
+// ─────────────────────────────────────────────────────────────────────────────
+{
+  "groups": {},
+
+  // Re-registering a device changes its IP. These aliases are the only place an
+  // address appears; update them here and every grant follows.
+  "hosts": {
+    "aperture":  "100.121.66.90",
+    "s26-ultra": "100.121.129.77",
+    "vps":       "100.91.36.108"
+  },
+
+  // Who may hand a tag to a device.
+  "tagOwners": {
+    "tag:aperture": ["autogroup:admin"],
+    "tag:ava-007":  ["autogroup:admin"],
+    "tag:cybernet": ["ingeniosity-a2a@github", "tag:aperture", "tag:vps", "tag:ava-007", "autogroup:tagged"],
+    "tag:vps":      ["autogroup:admin"]
+  },
+
+  // The VPS may advertise itself as an exit node without manual approval.
+  "autoApprovers": {
+    "exitNode": ["tag:vps"]
+  },
+
+  "grants": [
+    // 1. The service mesh: Aperture's gateway ports between the members that use
+    //    them. No SSH here.
+    {
+      "src": ["s26-ultra", "aperture", "vps", "tag:vps"],
+      "dst": ["vps", "s26-ultra", "aperture", "tag:vps", "tag:aperture"],
+      "ip":  ["tcp:4040", "tcp:8443", "tcp:80"]
+    },
+
+    // 2. SSH to the VPS, from the phone only. This is what closes the pre-auth
+    //    drop: Tailscale SSH needs tcp:22 in a grant, not just an ssh rule.
+    //    Widen "src" only if another device must reach it:
+    //      "src": ["autogroup:member", "tag:aperture", "tag:vps"]
+    {
+      "src": ["s26-ultra"],
+      "dst": ["vps"],
+      "ip":  ["tcp:22"]
+    },
+
+    // 3. Aperture is the LLM/MCP gateway for every current and future member.
+    //    dst is the host alias plus the tag, so a second tagged node inherits the
+    //    same access without editing this file.
+    {
+      "src": ["autogroup:member", "tag:aperture", "tag:vps"],
+      "dst": ["aperture", "tag:aperture"],
+      "ip":  ["tcp:4040", "tcp:8443", "tcp:80"]
+    }
+
+    // 4. NOT ACTIVE — ephemeral runners tagged tag:ava-007 are default-denied
+    //    today. If they need the Aperture gateway, uncomment and re-validate:
+    //
+    // {
+    //   "src": ["tag:ava-007"],
+    //   "dst": ["aperture", "tag:aperture"],
+    //   "ip":  ["tcp:4040", "tcp:8443"]
+    // }
+  ],
+
+  // check = re-auth periodically; "accept" would skip that. Kept on "check".
+  // autogroup:self covers a member's own devices. tag:vps is nonroot only.
+  "ssh": [
+    {
+      "action": "check",
+      "src":    ["autogroup:member"],
+      "dst":    ["autogroup:self"],
+      "users":  ["autogroup:nonroot", "root"]
+    },
+    {
+      "action": "check",
+      "src":    ["autogroup:member"],
+      "dst":    ["tag:vps"],
+      "users":  ["autogroup:nonroot"]
+    }
+  ],
+
+  // Empty on purpose. nodeAttrs is where "funnel" would re-enable public
+  // ingress; leaving it empty means a Funnel cannot be turned on by habit.
+  "nodeAttrs": []
+}
