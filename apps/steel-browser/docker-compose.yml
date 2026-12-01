@@ -1,0 +1,54 @@
+# Steel Browser — self-hosted, single API+UI image.
+#
+# Default bind is loopback only. Steel Browser has NO authentication on 3000 or
+# 9223: anyone who can reach those ports drives the browser. Publish them on the
+# tailnet address instead of the public one:
+#
+#   STEEL_BIND_IP=100.91.36.108 DOMAIN=100.91.36.108:3000 \
+#   CDP_DOMAIN=100.91.36.108:9223 docker compose up -d
+#
+# The tailnet and the host firewall are the authentication boundary here. Do not
+# add 3000/9223 to a public security group or a Funnel.
+
+services:
+  steel-browser:
+    image: ghcr.io/steel-dev/steel-browser:latest
+    container_name: steel-browser
+    restart: unless-stopped
+    ports:
+      - "${STEEL_BIND_IP:-127.0.0.1}:3000:3000"   # REST API + bundled UI at /ui
+      - "${STEEL_BIND_IP:-127.0.0.1}:9223:9223"   # Chrome DevTools Protocol
+    environment:
+      NODE_ENV: production
+      # DOMAIN is what the API puts in websocketUrl / sessionViewerUrl. It must
+      # be the address a client can actually reach, not 0.0.0.0.
+      DOMAIN: ${DOMAIN:-127.0.0.1:3000}
+      CDP_DOMAIN: ${CDP_DOMAIN:-127.0.0.1:9223}
+      USE_SSL: "false"
+      # Experimental: batch navigate/snapshot/click in one request.
+      ENABLE_COMMANDS_API: "true"
+      # Keep the profile out of the container layer so logins survive restarts.
+      CHROME_USER_DATA_DIR: /app/api/user-data-dir
+      LOG_STORAGE_ENABLED: "true"
+    volumes:
+      - steel-user-data:/app/api/user-data-dir
+      - steel-logs:/data/logs
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    networks:
+      - steel-network
+
+volumes:
+  steel-user-data:
+    name: steel-user-data
+  steel-logs:
+    name: steel-logs
+
+networks:
+  steel-network:
+    name: steel-network
+    driver: bridge
