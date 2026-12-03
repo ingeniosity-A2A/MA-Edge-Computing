@@ -113,11 +113,13 @@ fi
 # ── optional: HTTPS on the tailnet via tailscale serve ───────────────────────
 if [ "$SERVE" = "1" ]; then
   command -v tailscale >/dev/null 2>&1 || die "tailscale CLI not found (drop --serve or install Tailscale)."
-  say "publishing 127.0.0.1:3000 as https://<this-host>.<tailnet>.ts.net:8443/"
+  say "publishing ${PROBE_HOST}:3000 as https://<this-host>.<tailnet>.ts.net:8443/"
   # 8443, not 443: the live policy grants tcp:8443 between members and grants
   # nothing on 443, so a 443 serve is dropped before it reaches this host.
   # HTTPS gives the page a secure context, which getUserMedia requires.
-  tailscale serve --bg --https=8443 http://127.0.0.1:3000 || die "tailscale serve failed (is HTTPS enabled for the tailnet?)"
+  # Target follows the published port: with STEEL_BIND_IP set, 3000 listens on
+  # that address only, and a proxy to 127.0.0.1 would answer 502.
+  tailscale serve --bg --https=8443 "http://${PROBE_HOST}:3000" || die "tailscale serve failed (is HTTPS enabled for the tailnet?)"
   tailscale serve status || true
 fi
 
@@ -129,7 +131,7 @@ printf '   UI       http://%s:3000/ui\n'     "$PROBE_HOST"
 printf '   CDP      http://%s:9223\n'        "$PROBE_HOST"
 printf '   health   http://%s:3000/v1/health\n' "$PROBE_HOST"
 if [ "$SERVE" = "1" ]; then
-  printf '   https    tailscale serve --https=8443 → 127.0.0.1:3000\n'
+  printf '   https    tailscale serve --https=8443 → %s:3000\n' "$PROBE_HOST"
 fi
 echo
 say "logs: ${COMPOSE[*]} logs -f steel-browser"
