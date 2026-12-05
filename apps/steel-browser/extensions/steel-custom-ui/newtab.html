@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-sidebar-open="false">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AVA007 · Steel Browser Layer 0</title>
+  <link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="spkRingSoft" x="-15%" y="-15%" width="130%" height="130%">
+        <feGaussianBlur stdDeviation="3.5"/>
+      </filter>
+      <radialGradient id="spkCone" cx="0.42" cy="0.36" r="0.8">
+        <stop offset="0" stop-color="#2a2a2a"/>
+        <stop offset=".65" stop-color="#131313"/>
+        <stop offset="1" stop-color="#060606"/>
+      </radialGradient>
+      <radialGradient id="spkDome" cx="0.35" cy="0.3" r="0.9">
+        <stop offset="0" stop-color="#6a6a6a"/>
+        <stop offset=".55" stop-color="#1e1e1e"/>
+        <stop offset="1" stop-color="#050505"/>
+      </radialGradient>
+      <radialGradient id="spkKnob" cx="0.35" cy="0.3" r="0.9">
+        <stop offset="0" stop-color="#3a3a3a"/>
+        <stop offset="1" stop-color="#0e0e0e"/>
+      </radialGradient>
+      <linearGradient id="spkBody" x1="0" y1="0" x2="0" y2="1">
+        <stop id="spkBody0" offset="0" stop-color="#222226"/>
+        <stop id="spkBody1" offset="1" stop-color="#161619"/>
+      </linearGradient>
+      <filter id="spkPanelLift" x="-10%" y="-10%" width="120%" height="125%">
+        <feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#000000" flood-opacity="0.45"/>
+      </filter>
+      <linearGradient id="spkPanel" x1="0" y1="0" x2="0" y2="1">
+        <stop id="spkPanel0" offset="0" stop-color="#26262b"/>
+        <stop id="spkPanel1" offset="1" stop-color="#1b1b1f"/>
+      </linearGradient>
+      <linearGradient id="spkPanelShade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0.08"/>
+        <stop offset=".65" stop-color="#000000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000000" stop-opacity="0.18"/>
+      </linearGradient>
+      <filter id="spkShadow" x="-25%" y="-20%" width="150%" height="150%">
+        <feDropShadow dx="0" dy="5" stdDeviation="9" flood-opacity="0.45"/>
+      </filter>
+      <filter id="spkKnobShadow" x="-60%" y="-60%" width="220%" height="220%">
+        <feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity="0.45"/>
+      </filter>
+
+      <g id="spkDevice">
+        <rect id="spkCabinetRect" x="0" y="0" width="432" height="568" rx="88" fill="url(#spkBody)" stroke="#323238" stroke-width="2" filter="url(#spkShadow)"/>
+        <rect id="spkFaceRect" x="20" y="20" width="392" height="404" rx="70" fill="url(#spkPanel)" stroke="#3a3a42" stroke-width="2.5" filter="url(#spkPanelLift)"/>
+        <rect x="20" y="20" width="392" height="404" rx="70" fill="url(#spkPanelShade)"/>
+        <rect x="26" y="24" width="380" height="396" rx="64" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+        <!-- 64-segment conic gradient halo: red top -> pink right -> violet bottom -> blue left -->
+        <g filter="url(#spkRingSoft)">
+          <path d="M 208.86 42.03 A 180 180 0 0 1 232.77 43.20" stroke="#e84a49" stroke-width="28" fill="none"/>
+          <path d="M 226.51 42.59 A 180 180 0 0 1 250.19 46.10" stroke="#ea4d48" stroke-width="28" fill="none"/>
+          <path d="M 244.03 44.87 A 180 180 0 0 1 267.25 50.69" stroke="#ea5147" stroke-width="28" fill="none"/>
+          <path d="M 261.24 48.87 A 180 180 0 0 1 283.77 56.93" stroke="#ec5545" stroke-width="28" fill="none"/>
+          <path d="M 277.97 54.52 A 180 180 0 0 1 299.61 64.76" stroke="#ec5844" stroke-width="28" fill="none"/>
+          <path d="M 294.07 61.80 A 180 180 0 0 1 314.60 74.10" stroke="#ee5c42" stroke-width="28" fill="none"/>
+          <path d="M 309.38 70.61 A 180 180 0 0 1 328.60 84.87" stroke="#ee6041" stroke-width="28" fill="none"/>
+          <path d="M 323.75 80.89 A 180 180 0 0 1 341.48 96.96" stroke="#f06340" stroke-width="28" fill="none"/>
+          <path d="M 337.04 92.52 A 180 180 0 0 1 353.11 110.25" stroke="#f06847" stroke-width="28" fill="none"/>
+          <path d="M 349.13 105.40 A 180 180 0 0 1 363.39 124.62" stroke="#f06f56" stroke-width="28" fill="none"/>
+          <path d="M 359.90 119.40 A 180 180 0 0 1 372.20 139.93" stroke="#f07665" stroke-width="28" fill="none"/>
+          <path d="M 369.24 134.39 A 180 180 0 0 1 379.48 156.03" stroke="#f07d74" stroke-width="28" fill="none"/>
+          <path d="M 377.07 150.23 A 180 180 0 0 1 385.13 172.76" stroke="#f08383" stroke-width="28" fill="none"/>
+          <path d="M 383.31 166.75 A 180 180 0 0 1 389.13 189.97" stroke="#f08a92" stroke-width="28" fill="none"/>
+          <path d="M 387.90 183.81 A 180 180 0 0 1 391.41 207.49" stroke="#f091a1" stroke-width="28" fill="none"/>
+          <path d="M 390.80 201.23 A 180 180 0 0 1 391.97 225.14" stroke="#f098b0" stroke-width="28" fill="none"/>
+          <path d="M 391.97 218.86 A 180 180 0 0 1 390.80 242.77" stroke="#f09ab8" stroke-width="28" fill="none"/>
+          <path d="M 391.41 236.51 A 180 180 0 0 1 387.90 260.19" stroke="#ee97ba" stroke-width="28" fill="none"/>
+          <path d="M 389.13 254.03 A 180 180 0 0 1 383.31 277.25" stroke="#ee94ba" stroke-width="28" fill="none"/>
+          <path d="M 385.13 271.24 A 180 180 0 0 1 377.07 293.77" stroke="#ec91bc" stroke-width="28" fill="none"/>
+          <path d="M 379.48 287.97 A 180 180 0 0 1 369.24 309.61" stroke="#ec8ebc" stroke-width="28" fill="none"/>
+          <path d="M 372.20 304.07 A 180 180 0 0 1 359.90 324.60" stroke="#ea8bbe" stroke-width="28" fill="none"/>
+          <path d="M 363.39 319.38 A 180 180 0 0 1 349.13 338.60" stroke="#ea88be" stroke-width="28" fill="none"/>
+          <path d="M 353.11 333.75 A 180 180 0 0 1 337.04 351.48" stroke="#e885c0" stroke-width="28" fill="none"/>
+          <path d="M 341.48 347.04 A 180 180 0 0 1 323.75 363.11" stroke="#e482c3" stroke-width="28" fill="none"/>
+          <path d="M 328.60 359.13 A 180 180 0 0 1 309.38 373.39" stroke="#dc7cc9" stroke-width="28" fill="none"/>
+          <path d="M 314.60 369.90 A 180 180 0 0 1 294.07 382.20" stroke="#d478cf" stroke-width="28" fill="none"/>
+          <path d="M 299.61 379.24 A 180 180 0 0 1 277.97 389.48" stroke="#cc72d5" stroke-width="28" fill="none"/>
+          <path d="M 283.77 387.07 A 180 180 0 0 1 261.24 395.13" stroke="#c46edb" stroke-width="28" fill="none"/>
+          <path d="M 267.25 393.31 A 180 180 0 0 1 244.03 399.13" stroke="#bc68e1" stroke-width="28" fill="none"/>
+          <path d="M 250.19 397.90 A 180 180 0 0 1 226.51 401.41" stroke="#b464e7" stroke-width="28" fill="none"/>
+          <path d="M 232.77 400.80 A 180 180 0 0 1 208.86 401.97" stroke="#ac5eed" stroke-width="28" fill="none"/>
+          <path d="M 215.14 401.97 A 180 180 0 0 1 191.23 400.80" stroke="#a05bef" stroke-width="28" fill="none"/>
+          <path d="M 197.49 401.41 A 180 180 0 0 1 173.81 397.90" stroke="#915aed" stroke-width="28" fill="none"/>
+          <path d="M 179.97 399.13 A 180 180 0 0 1 156.75 393.31" stroke="#8259eb" stroke-width="28" fill="none"/>
+          <path d="M 162.76 395.13 A 180 180 0 0 1 140.23 387.07" stroke="#7358e9" stroke-width="28" fill="none"/>
+          <path d="M 146.03 389.48 A 180 180 0 0 1 124.39 379.24" stroke="#6456e7" stroke-width="28" fill="none"/>
+          <path d="M 129.93 382.20 A 180 180 0 0 1 109.40 369.90" stroke="#5555e5" stroke-width="28" fill="none"/>
+          <path d="M 114.62 373.39 A 180 180 0 0 1 95.40 359.13" stroke="#4654e3" stroke-width="28" fill="none"/>
+          <path d="M 100.25 363.11 A 180 180 0 0 1 82.52 347.04" stroke="#3753e1" stroke-width="28" fill="none"/>
+          <path d="M 86.96 351.48 A 180 180 0 0 1 70.89 333.75" stroke="#2f52e0" stroke-width="28" fill="none"/>
+          <path d="M 74.87 338.60 A 180 180 0 0 1 60.61 319.38" stroke="#2f52e0" stroke-width="28" fill="none"/>
+          <path d="M 64.10 324.60 A 180 180 0 0 1 51.80 304.07" stroke="#2f52e0" stroke-width="28" fill="none"/>
+          <path d="M 54.76 309.61 A 180 180 0 0 1 44.52 287.97" stroke="#2f52e0" stroke-width="28" fill="none"/>
+          <path d="M 46.93 293.77 A 180 180 0 0 1 38.87 271.24" stroke="#2f52e0" stroke-width="28" fill="none"/>
+          <path d="M 40.69 277.25 A 180 180 0 0 1 34.87 254.03" stroke="#2f52e0" stroke-width="28" fill="none"/>
+          <path d="M 36.10 260.19 A 180 180 0 0 1 32.59 236.51" stroke="#2f52e0" stroke-width="28" fill="none"/>
+          <path d="M 33.20 242.77 A 180 180 0 0 1 32.03 218.86" stroke="#2f52e0" stroke-width="28" fill="none"/>
+          <path d="M 32.03 225.14 A 180 180 0 0 1 33.20 201.23" stroke="#3252e0" stroke-width="28" fill="none"/>
+          <path d="M 32.59 207.49 A 180 180 0 0 1 36.10 183.81" stroke="#3750e2" stroke-width="28" fill="none"/>
+          <path d="M 34.87 189.97 A 180 180 0 0 1 40.69 166.75" stroke="#3d50e2" stroke-width="28" fill="none"/>
+          <path d="M 38.87 172.76 A 180 180 0 0 1 46.93 150.23" stroke="#424ee4" stroke-width="28" fill="none"/>
+          <path d="M 44.52 156.03 A 180 180 0 0 1 54.76 134.39" stroke="#484ee4" stroke-width="28" fill="none"/>
+          <path d="M 51.80 139.93 A 180 180 0 0 1 64.10 119.40" stroke="#4d4ce6" stroke-width="28" fill="none"/>
+          <path d="M 60.61 124.62 A 180 180 0 0 1 74.87 105.40" stroke="#534ce6" stroke-width="28" fill="none"/>
+          <path d="M 70.89 110.25 A 180 180 0 0 1 86.96 92.52" stroke="#584ae8" stroke-width="28" fill="none"/>
+          <path d="M 82.52 96.96 A 180 180 0 0 1 100.25 80.89" stroke="#644ade" stroke-width="28" fill="none"/>
+          <path d="M 95.40 84.87 A 180 180 0 0 1 114.62 70.61" stroke="#754aca" stroke-width="28" fill="none"/>
+          <path d="M 109.40 74.10 A 180 180 0 0 1 129.93 61.80" stroke="#8749b7" stroke-width="28" fill="none"/>
+          <path d="M 124.39 64.76 A 180 180 0 0 1 146.03 54.52" stroke="#9949a3" stroke-width="28" fill="none"/>
+          <path d="M 140.23 56.93 A 180 180 0 0 1 162.76 48.87" stroke="#aa498f" stroke-width="28" fill="none"/>
+          <path d="M 156.75 50.69 A 180 180 0 0 1 179.97 44.87" stroke="#bc497b" stroke-width="28" fill="none"/>
+          <path d="M 173.81 46.10 A 180 180 0 0 1 197.49 42.59" stroke="#ce4868" stroke-width="28" fill="none"/>
+          <path d="M 191.23 43.20 A 180 180 0 0 1 215.14 42.03" stroke="#df4854" stroke-width="28" fill="none"/>
+        </g>
+        <!-- Driver trim ring (mint in charcoal blend, gold in vintage cream) -->
+        <circle id="spkTrimMain" cx="212" cy="222" r="140" fill="none" stroke="#39a06e" stroke-width="9"/>
+        <circle id="spkTrimHi" cx="212" cy="222" r="142.5" fill="none" stroke="#7dedb1" stroke-width="2.5" opacity="0.85"/>
+        <!-- Black surround + ridged cone -->
+        <circle cx="212" cy="222" r="131.5" fill="none" stroke="#0d0d0d" stroke-width="6"/>
+        <circle cx="212" cy="222" r="127" fill="url(#spkCone)"/>
+        <g>
+          <circle cx="212" cy="222" r="106" fill="none" stroke="rgba(0,0,0,0.55)" stroke-width="4"/>
+          <circle cx="212" cy="222" r="102" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="3"/>
+          <circle cx="212" cy="222" r="88" fill="none" stroke="rgba(0,0,0,0.50)" stroke-width="4"/>
+          <circle cx="212" cy="222" r="84" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="3"/>
+          <circle cx="212" cy="222" r="70" fill="none" stroke="rgba(0,0,0,0.50)" stroke-width="4"/>
+          <circle cx="212" cy="222" r="66" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="3"/>
+          <circle cx="212" cy="222" r="52" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="4"/>
+        </g>
+        <path d="M 122.8 159.4 A 109 109 0 0 1 183.8 116.7" stroke="rgba(255,255,255,0.10)" stroke-width="22" fill="none" stroke-linecap="round"/>
+        <!-- Glossy dome -->
+        <circle cx="212" cy="222" r="43" fill="url(#spkDome)"/>
+        <circle cx="212" cy="222" r="43" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+        <ellipse cx="197" cy="205" rx="14" ry="9" fill="#6e6e6e" opacity="0.75" transform="rotate(-28 197 205)"/>
+        <circle cx="192" cy="200" r="5" fill="#9a9a9a" opacity="0.9"/>
+        <!-- Three knobs -->
+        <g filter="url(#spkKnobShadow)">
+          <circle cx="85" cy="493" r="40" fill="url(#spkKnob)"/>
+          <circle cx="212" cy="493" r="40" fill="url(#spkKnob)"/>
+          <circle cx="345" cy="493" r="40" fill="url(#spkKnob)"/>
+        </g>
+        <line id="spkInd1" x1="85" y1="493" x2="65" y2="466" stroke="#7dedb1" stroke-width="4" stroke-linecap="round"/>
+        <line id="spkInd2" x1="212" y1="493" x2="212" y2="468" stroke="#7dedb1" stroke-width="4" stroke-linecap="round"/>
+        <line id="spkInd3" x1="345" y1="493" x2="363" y2="510" stroke="#7dedb1" stroke-width="4" stroke-linecap="round"/>
+      </g>
+    </defs>
+  </svg>
+
+  <div id="app">
+    <!-- =======================================================================
+         1. TOP HEADER BELOW TABS: AVA-007 STREAMING INTELLIGENCE (320px, 18 PATHS)
+         ======================================================================= -->
+    <section class="ava-header-band" aria-label="AVA-007 Streaming Intelligence">
+      <div class="visualizer" id="ava-visualizer">
+        <header class="visualizer__header">
+          <span>AVA-007 · STREAMING INTELLIGENCE</span>
+          <span class="visualizer__status-right">
+            <span class="ava-dot" aria-hidden="true"></span>
+            <span id="ava-mode-readout">01 / SENSORY WAVE · IDLE</span>
+          </span>
+        </header>
+
+        <div class="visualizer__stage">
+          <svg class="wave" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+            <g class="wave__group wave__group--one">
+              <path class="wave__line"/><path class="wave__line"/><path class="wave__line"/>
+              <path class="wave__line"/><path class="wave__line"/><path class="wave__line"/>
+            </g>
+            <g class="wave__group wave__group--two">
+              <path class="wave__line"/><path class="wave__line"/><path class="wave__line"/>
+              <path class="wave__line"/><path class="wave__line"/><path class="wave__line"/>
+            </g>
+            <g class="wave__group wave__group--three">
+              <path class="wave__line"/><path class="wave__line"/><path class="wave__line"/>
+              <path class="wave__line"/><path class="wave__line"/><path class="wave__line"/>
+            </g>
+            <g class="particles" aria-hidden="true"></g>
+          </svg>
+        </div>
+
+        <section class="ava-hidden-controls" hidden aria-hidden="true" data-wired="pending-model">
+          <input type="range" id="speed" min="0.5" max="2.5" step="0.1" value="1">
+          <output id="speed-value">1.0x</output>
+          <input type="range" id="dynamics" min="0" max="2.5" step="0.1" value="1">
+          <output id="dynamics-value">1.0x</output>
+        </section>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         2. MAIN WORKSPACE: LAYER 0 GATE + AVA007 PLUGIN TOOLBAR DOCK
+         ======================================================================= -->
+    <main class="workspace">
+      <div class="util-strip">
+        <button id="soundToggleBtn" type="button" class="mini-btn" aria-pressed="true" title="Toggle synthesized mechanical sound feedback">
+          <span id="soundLed" class="sound-led"></span>
+          <svg id="soundIconOn" class="sound-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundIconOff" class="sound-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span id="soundLabel">Sound On</span>
+        </button>
+        <button type="button" class="mini-btn" id="btn-spk-finish">Charcoal Speakers</button>
+        <button type="button" class="mini-btn" id="btn-endpoints">Endpoints</button>
+        <button type="button" class="mini-btn" id="btn-theme">Light Wave ☀</button>
+        <button type="button" class="mini-btn is-accent" id="btn-open-sidebar">Sidebar · Gateway ▸</button>
+      </div>
+
+      <section class="endpoint-bar" id="endpoint-bar" hidden>
+        <label>
+          Layer 0 / Gateway Endpoint
+          <input id="cfg-llm-url" type="text" value="http://127.0.0.1:8080/v1/chat/completions">
+        </label>
+        <label>
+          Model ID
+          <input id="cfg-llm-model" type="text" value="empero-ai/Qwythos-9B-v2-GGUF:MTP-Q4_K_M">
+        </label>
+        <label>
+          Nemotron-3 Diarization WS
+          <input id="cfg-diar-ws" type="text" value="ws://127.0.0.1:8765/diarize">
+        </label>
+        <label>
+          Streaming Latency Preset
+          <select id="cfg-diar-preset">
+            <option value="ultra_low_latency">0.32s · Ultra-Low</option>
+            <option value="very_low_latency">0.64s · Very Low</option>
+            <option value="low_latency" selected>1.04s · Low</option>
+            <option value="offline">30.4s · Offline</option>
+          </select>
+        </label>
+      </section>
+
+      <!-- LAYER 0 INFORMATION GATE WITH FLANKING VINTAGE SPEAKERS -->
+      <div class="gate-wrap">
+        <div class="composer-row">
+          <button class="speaker you" id="spk-you" type="button" title="speaker_0 · You (Nemotron-3 Diarization)" aria-label="speaker_0: you" aria-pressed="false">
+            <svg class="spk-device" viewBox="0 0 432 568" aria-hidden="true" focusable="false">
+              <use href="#spkDevice"/>
+            </svg>
+            <span class="spk-label">speaker_0</span>
+            <span class="spk-meter" aria-hidden="true"><i id="meter-0"></i></span>
+          </button>
+
+          <div class="composer" id="composer">
+            <div class="gate-header">
+              <span><b>LAYER 0</b> · INFORMATION GATE</span>
+              <span id="gate-drop-hint">Drop PDF · Image · Doc URL</span>
+            </div>
+
+            <div class="attachments" id="attachments" aria-label="Attached files and links"></div>
+
+            <div class="url-drawer" id="url-drawer" hidden>
+              <input type="url" id="doc-url-input" placeholder="https://... (PDF, doc, webpage, Hugging Face link)">
+              <button type="button" id="doc-url-add">Attach Link</button>
+            </div>
+
+            <textarea id="input" rows="1" placeholder="Enter prompt, drop PDFs / images, or attach document links..."></textarea>
+
+            <input type="file" id="pdf-picker" accept=".pdf,application/pdf,.txt,.md,.csv,.json" multiple hidden>
+            <input type="file" id="img-picker" accept="image/*" multiple hidden>
+
+            <div class="composer-bar">
+              <span class="model-badge">
+                <span id="active-model-label">Dory1.0-4B Edge</span>
+                <small id="active-model-sub">→ AVA-007 Brain</small>
+              </span>
+
+              <div class="composer-right">
+                <div class="tone" id="tone">
+                  <button type="button" class="tone-btn" id="tone-btn">
+                    <span id="tone-val">Formal</span>
+                    <span class="tone-caret">▾</span>
+                  </button>
+                  <div class="tone-menu" id="tone-menu">
+                    <button type="button" data-tone="Formal">Formal</button>
+                    <button type="button" data-tone="Casual">Casual</button>
+                    <button type="button" data-tone="Concise">Concise</button>
+                    <button type="button" data-tone="Creative">Creative</button>
+                  </div>
+                </div>
+                <button type="button" class="ic" id="btn-pdf" title="Upload PDF / Document">PDF</button>
+                <button type="button" class="ic" id="btn-img" title="Upload Image">IMG</button>
+                <button type="button" class="ic" id="btn-url" title="Attach Document URL">URL</button>
+                <button type="button" class="ic" id="btn-mic" title="Toggle Nemotron-3 16kHz Mic Stream">MIC</button>
+                <button type="button" class="ic send" id="send" title="Dispatch through Layer 0 Gate" aria-label="Send" disabled>↑</button>
+              </div>
+            </div>
+          </div>
+
+          <button class="speaker ai" id="spk-ai" type="button" title="speaker_1 · AVA-007 (Nemotron-3 Diarization)" aria-label="speaker_1: AVA-007" aria-pressed="false">
+            <svg class="spk-device" viewBox="0 0 432 568" aria-hidden="true" focusable="false">
+              <use href="#spkDevice"/>
+            </svg>
+            <span class="spk-label">speaker_1</span>
+            <span class="spk-meter" aria-hidden="true"><i id="meter-1"></i></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           AVA007 MECHANICAL PLUGIN TOOLBAR DOCK
+           Plugins: Tailscale · Telnyx · HuggingFace · OpenCode · Kiri AI · BrowserPod.io
+           + Sidebar (Zero-AI Tabs) + Gateway (Aperture & Nutrient.io) + Dev Mode
+           ===================================================================== -->
+      <section class="ava-dock-section" aria-label="AVA007 Mechanical Plugin Toolbar">
+        <div class="header-pill" aria-label="AVA007 Toolbar">AVA007</div>
+
+        <div class="dock-scaler">
+          <div class="dock-chassis" id="dockChassis" role="toolbar" aria-label="AVA007 Plugins">
+            <div class="dock-ambient-blue" id="dockAmbientBlue" aria-hidden="true"></div>
+            <div class="bezel-blue-spill" id="bezelBlueSpill" aria-hidden="true"></div>
+            <div class="bezel-orange-spill" id="bezelOrangeSpill" aria-hidden="true"></div>
+
+            <div class="keycap-tray" id="keycapTray">
+              <!-- Plugin 1: Tailscale (3x3 mesh grid) -->
+              <button type="button" class="keycap is-blue" data-role="plugin" data-tool="tailscale" data-name="Tailscale" data-shortcut="T" data-index="0" aria-label="Tailscale plugin (Shortcut T)" aria-pressed="true">
+                <span class="keycap-tooltip" aria-hidden="true">Tailscale <kbd>T</kbd></span>
+                <span class="keycap-skirt" aria-hidden="true"></span>
+                <span class="keycap-dish">
+                  <svg class="keycap-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="6.5" cy="6.5" r="1.7" opacity="0.45"/>
+                    <circle cx="12" cy="6.5" r="1.7" opacity="0.45"/>
+                    <circle cx="17.5" cy="6.5" r="1.7" opacity="0.45"/>
+                    <circle cx="6.5" cy="12" r="1.85"/>
+                    <circle cx="12" cy="12" r="1.85"/>
+                    <circle cx="17.5" cy="12" r="1.85"/>
+                    <circle cx="6.5" cy="17.5" r="1.7" opacity="0.45"/>
+                    <circle cx="12" cy="17.5" r="1.85"/>
+                    <circle cx="17.5" cy="17.5" r="1.7" opacity="0.45"/>
+                  </svg>
+                  <span class="keycap-tag">TAIL</span>
+                </span>
+              </button>
+
+              <!-- Plugin 2: Telnyx (Edge Sandbox / Signal) -->
+              <button type="button" class="keycap" data-role="plugin" data-tool="telnyx" data-name="Telnyx" data-shortcut="X" data-index="1" aria-label="Telnyx plugin (Shortcut X)" aria-pressed="false">
+                <span class="keycap-tooltip" aria-hidden="true">Telnyx <kbd>X</kbd></span>
+                <span class="keycap-skirt" aria-hidden="true"></span>
+                <span class="keycap-dish">
+                  <svg class="keycap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 7h14M12 7v11"/>
+                    <circle cx="12" cy="18" r="1.8"/>
+                    <path d="M7.5 11.5a6.5 6.5 0 0 1 9 0" opacity="0.65"/>
+                  </svg>
+                  <span class="keycap-tag">TELNYX</span>
+                </span>
+              </button>
+
+              <!-- Plugin 3: Hugging Face (huggingface.co) -->
+              <button type="button" class="keycap" data-role="plugin" data-tool="huggingface" data-name="Hugging Face" data-shortcut="H" data-index="2" aria-label="Hugging Face plugin (Shortcut H)" aria-pressed="false">
+                <span class="keycap-tooltip" aria-hidden="true">huggingface.co <kbd>H</kbd></span>
+                <span class="keycap-skirt" aria-hidden="true"></span>
+                <span class="keycap-dish">
+                  <svg class="keycap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="7.5"/>
+                    <circle cx="9.3" cy="10.2" r="0.9" fill="currentColor"/>
+                    <circle cx="14.7" cy="10.2" r="0.9" fill="currentColor"/>
+                    <path d="M8.8 14.2c1 1.4 2.1 2 3.2 2s2.2-.6 3.2-2"/>
+                  </svg>
+                  <span class="keycap-tag">HF.CO</span>
+                </span>
+              </button>
+
+              <!-- Plugin 4: OpenCode (Terminal Agent) -->
+              <button type="button" class="keycap" data-role="plugin" data-tool="opencode" data-name="OpenCode" data-shortcut="O" data-index="3" aria-label="OpenCode plugin (Shortcut O)" aria-pressed="false">
+                <span class="keycap-tooltip" aria-hidden="true">OpenCode <kbd>O</kbd></span>
+                <span class="keycap-skirt" aria-hidden="true"></span>
+                <span class="keycap-dish">
+                  <svg class="keycap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="5" width="16" height="14" rx="2.6"/>
+                    <polyline points="8 10 10.5 12 8 14"/>
+                    <line x1="12.5" y1="14" x2="16" y2="14"/>
+                  </svg>
+                  <span class="keycap-tag">CODE</span>
+                </span>
+              </button>
+
+              <!-- Plugin 5: Kiri AI (Container Runtime) -->
+              <button type="button" class="keycap" data-role="plugin" data-tool="kiri" data-name="Kiri AI" data-shortcut="K" data-index="4" aria-label="Kiri AI plugin (Shortcut K)" aria-pressed="false">
+                <span class="keycap-tooltip" aria-hidden="true">Kiri AI <kbd>K</kbd></span>
+                <span class="keycap-skirt" aria-hidden="true"></span>
+                <span class="keycap-dish">
+                  <svg class="keycap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3.8L19.2 7.9v8.2L12 20.2 4.8 16.1V7.9L12 3.8z"/>
+                    <path d="M12 12l7.2-4.1M12 12v8.2M12 12L4.8 7.9"/>
+                  </svg>
+                  <span class="keycap-tag">KIRI</span>
+                </span>
+              </button>
+
+              <!-- Plugin 6: BrowserPod.io (In-Browser Wasm MicroVM) -->
+              <button type="button" class="keycap" data-role="plugin" data-tool="browserpod" data-name="BrowserPod.io" data-shortcut="B" data-index="5" aria-label="BrowserPod.io plugin (Shortcut B)" aria-pressed="false">
+                <span class="keycap-tooltip" aria-hidden="true">browserpod.io <kbd>B</kbd></span>
+                <span class="keycap-skirt" aria-hidden="true"></span>
+                <span class="keycap-dish">
+                  <svg class="keycap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="4.5" width="16" height="15" rx="3"/>
+                    <line x1="4" y1="9" x2="20" y2="9"/>
+                    <rect x="8" y="12" width="8" height="4.5" rx="1"/>
+                  </svg>
+                  <span class="keycap-tag">POD</span>
+                </span>
+              </button>
+
+              <!-- Key 7: Side Panel (Zero-AI: Distortion-Wave & Scroll Trace) -->
+              <button type="button" class="keycap" data-role="plugin" data-tool="sidebar" data-name="Side Panel" data-shortcut="S" data-index="6" aria-label="Toggle Side Panel (Shortcut S)" aria-pressed="false">
+                <span class="keycap-tooltip" aria-hidden="true">Side Panel <kbd>S</kbd></span>
+                <span class="keycap-skirt" aria-hidden="true"></span>
+                <span class="keycap-dish">
+                  <svg class="keycap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="4.5" width="16" height="15" rx="2.4"/>
+                    <line x1="14.5" y1="4.5" x2="14.5" y2="19.5"/>
+                  </svg>
+                  <span class="keycap-tag">PANEL</span>
+                </span>
+              </button>
+
+              <!-- Key 8: Gateway (Signature Amber-Orange -> Aperture + NUTRIENT.io) -->
+              <button type="button" class="keycap is-orange" data-role="gateway" data-tool="gateway" data-name="Gateway · Aperture & Nutrient" data-shortcut="G" data-index="7" aria-label="Open Gateway Sidebar (Shortcut G)" aria-pressed="false">
+                <span class="keycap-tooltip" aria-hidden="true">Gateway <kbd>G</kbd></span>
+                <span class="keycap-skirt" aria-hidden="true"></span>
+                <span class="keycap-dish">
+                  <svg class="keycap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="7.5"/>
+                    <path d="M12 4.5v15M4.5 12h15"/>
+                    <circle cx="12" cy="12" r="2.6"/>
+                  </svg>
+                  <span class="keycap-tag">GATE</span>
+                </span>
+              </button>
+            </div>
+
+            <!-- Far-Right Vertical Dev Mode Hardware Toggle Switch -->
+            <button type="button" class="dev-switch" id="devSwitch" data-name="Dev Mode" data-shortcut="D" role="switch" aria-checked="false" aria-label="Toggle Dev Mode (Shortcut D)">
+              <span class="keycap-tooltip" aria-hidden="true">Dev Mode <kbd>D</kbd></span>
+              <span class="dev-track-glow" aria-hidden="true"></span>
+              <span class="dev-led-top" aria-hidden="true"></span>
+              <span class="dev-knob">
+                <svg class="dev-knob-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="7 8 3 12 7 16" />
+                  <polyline points="17 8 21 12 17 16" />
+                  <line x1="13.8" y1="6.5" x2="10.2" y2="17.5" />
+                </svg>
+              </span>
+              <span class="dev-led" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="dock-status" id="statusReadout">
+          <span class="dock-status-tool">
+            <span id="statusDot" class="dock-status-dot"></span>
+            <span id="statusToolName" class="dock-status-name">Tailscale</span>
+          </span>
+          <kbd id="statusShortcut" class="kbd-badge">T</kbd>
+          <span class="dock-status-sep">•</span>
+          <span id="statusDevBadge" class="dock-status-dev">Dev Mode: Off</span>
+        </div>
+
+        <!-- Compact plugin quick-bar (appears when you click a plugin keycap) -->
+        <div class="plugin-drawer" id="plugin-drawer" hidden>
+          <div class="plugin-drawer__info">
+            <b id="plugin-drawer-title">Tailscale</b>
+            <span id="plugin-drawer-desc">Private tailnet mesh</span>
+          </div>
+          <div class="plugin-drawer__actions">
+            <button type="button" class="plugin-action-btn" id="plugin-drawer-copy">Copy CLI</button>
+            <a class="plugin-action-btn primary" id="plugin-drawer-open" href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener noreferrer">Open ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="gate-output" id="gate-output" hidden aria-live="polite">
+        <div class="gate-output__meta">
+          <span id="out-route">GATE: <b>Layer 0</b></span>
+          <span id="out-status">READY</span>
+        </div>
+        <details class="think-box" id="out-think-wrap" hidden>
+          <summary>Reasoning Trace (&lt;think&gt;)</summary>
+          <div id="out-think"></div>
+        </details>
+        <div class="gate-output__body" id="out-body"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       RIGHT SIDEBAR (GATEWAY: APERTURE + NUTRIENT.IO · DISTORTION · SCROLL TRACE)
+       ========================================================================= -->
+  <aside class="sidepanel-shell" id="sidepanel-shell" aria-label="AVA007 Sidebar">
+    <div class="sp-header">
+      <span><b>AVA007</b> · SIDEBAR</span>
+      <button type="button" class="sp-close" id="sp-close" title="Close sidebar" aria-label="Close sidebar">×</button>
+    </div>
+
+    <div class="sp-tabs" role="tablist" aria-label="Sidebar tabs">
+      <button type="button" class="sp-tab" role="tab" id="tab-gateway" data-sp-tab="gateway" aria-selected="true" aria-controls="pane-gateway">Gateway</button>
+      <button type="button" class="sp-tab" role="tab" id="tab-wave" data-sp-tab="wave" aria-selected="false" aria-controls="pane-wave">Distortion</button>
+      <button type="button" class="sp-tab" role="tab" id="tab-scroll" data-sp-tab="scroll" aria-selected="false" aria-controls="pane-scroll">Scroll Trace</button>
+    </div>
+
+    <div class="sp-body">
+      <!-- ==================== TAB 1: GATEWAY (APERTURE + NUTRIENT.IO) ==================== -->
+      <section class="sp-pane" id="pane-gateway" role="tabpanel" aria-labelledby="tab-gateway">
+        <!-- APERTURE BY TAILSCALE -->
+        <article class="sp-card" id="card-aperture">
+          <div class="sp-card__head">
+            <div class="sp-card__title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7fdcff" stroke-width="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94"/>
+              </svg>
+              <span>Aperture (Tailscale)</span>
+            </div>
+            <span class="sp-badge cyan">Identity Gateway</span>
+          </div>
+          <p class="sp-desc">Unified AI governance over your tailnet. Authenticates via Tailscale device identity with centralized provider keys, MCP connectors, guardrails, and Aperture Chat.</p>
+
+          <label class="sp-field">
+            Aperture Base URL (Tailnet)
+            <input type="text" id="gw-aperture-url" value="http://ai/v1/chat/completions">
+          </label>
+          <label class="sp-field">
+            Model Alias / Self-Hosted Route
+            <input type="text" id="gw-aperture-model" value="empero-ai/Qwythos-9B-v2-GGUF:MTP-Q4_K_M">
+          </label>
+
+          <div class="sp-row">
+            <button type="button" class="sp-btn primary" id="btn-bind-aperture">Route Layer 0 → Aperture</button>
+            <a class="sp-btn" href="https://tailscale.com/docs/aperture/what-is-aperture" target="_blank" rel="noopener noreferrer">Docs ↗</a>
+            <button type="button" class="sp-btn" id="btn-copy-aperture">Copy Env</button>
+          </div>
+          <pre class="sp-code" id="gw-aperture-status">OPENAI_BASE_URL="http://ai/v1" · Keyless tailnet identity</pre>
+        </article>
+
+        <!-- NUTRIENT.IO (DWS AI GATEWAY & DOCUMENT APIs) -->
+        <article class="sp-card" id="card-nutrient">
+          <div class="sp-card__head">
+            <div class="sp-card__title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7dedb1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="8" y1="13" x2="16" y2="13"/>
+                <line x1="8" y1="17" x2="13" y2="17"/>
+              </svg>
+              <span>NUTRIENT.io</span>
+            </div>
+            <span class="sp-badge">DWS AI + Docs</span>
+          </div>
+          <p class="sp-desc">Nutrient Document Web Services: OpenAI-compatible AI Gateway (<code>/ai/v1</code>), System One calibrated judgments (<code>/ai/v1/systemone</code>), Data Extraction, OCR, and PDF Processor APIs.</p>
+
+          <label class="sp-field">
+            Nutrient Endpoint Mode
+            <select id="gw-nutrient-mode">
+              <option value="https://api.nutrient.io/ai/v1/chat/completions">DWS AI Gateway · Chat (/ai/v1)</option>
+              <option value="https://api.nutrient.io/ai/v1/systemone">System One Judgments (/ai/v1/systemone)</option>
+              <option value="https://api.nutrient.io/processor/extract">Data Extraction / OCR (/processor)</option>
+              <option value="https://api.nutrient.io/processor/generate_pdf">PDF Processor (/processor/generate_pdf)</option>
+            </select>
+          </label>
+          <label class="sp-field">
+            DWS API Key (stored locally only: pdf_live_ / pdf_test_)
+            <input type="password" id="gw-nutrient-key" placeholder="pdf_live_..." autocomplete="off">
+          </label>
+
+          <div class="sp-row">
+            <button type="button" class="sp-btn primary" id="btn-bind-nutrient">Route Layer 0 → Nutrient</button>
+            <a class="sp-btn" href="https://www.nutrient.io/api/reference/ai-gateway/public/" target="_blank" rel="noopener noreferrer">API Ref ↗</a>
+            <button type="button" class="sp-btn" id="btn-copy-nutrient">Copy cURL</button>
+          </div>
+          <pre class="sp-code" id="gw-nutrient-status">https://api.nutrient.io/ai/v1 · Bearer pdf_live_...</pre>
+        </article>
+      </section>
+
+      <!-- ==================== TAB 2: DISTORTION-WAVE (ZERO AI) ==================== -->
+      <section class="sp-pane" id="pane-wave" role="tabpanel" aria-labelledby="tab-wave" hidden>
+        <article class="sp-card">
+          <div class="sp-card__head">
+            <div class="sp-card__title"><span>distortion-wave</span></div>
+            <span class="sp-badge amber">Zero AI · WebGL2</span>
+          </div>
+          <p class="sp-desc">Single-pass local WebGL2 transition lens shaped like <code>document.startViewTransition()</code>. Runs purely on GPU shaders with zero model calls.</p>
+
+          <div class="sp-row">
+            <button type="button" class="sp-btn blue" id="demo-fire">Fire Wave on Gate</button>
+            <button type="button" class="sp-btn" id="demo-like" aria-pressed="false">♥ <span>128</span></button>
+            <button type="button" class="sp-btn" id="demo-status" data-i="0">● <span>Online</span></button>
+          </div>
+
+          <label class="sp-field">
+            Duration (<output id="tDurOut">auto</output>)
+            <input id="tDur" type="range" min="0" max="4000" step="100" value="0">
+          </label>
+          <label class="sp-field">
+            Intensity (<output id="tIntOut">1.0</output>)
+            <input id="tInt" type="range" min="0" max="2" step="0.1" value="1">
+          </label>
+          <label class="sp-field">
+            Easing
+            <select id="tEase">
+              <option>cubic-bezier(0.2, 1, 0.3, 1)</option>
+              <option>ease-in-out</option>
+              <option>ease-out</option>
+              <option>linear</option>
+            </select>
+          </label>
+          <label class="sp-field">
+            Palette
+            <select id="tPal">
+              <option value="">each component's own</option>
+              <option value="aurora">aurora</option>
+              <option value="ocean">ocean</option>
+              <option value="mint">mint</option>
+              <option value="ember">ember</option>
+            </select>
+          </label>
+
+          <pre class="sp-code" id="tCode">setWaveDefaults({})</pre>
+          <div class="sp-row">
+            <span class="sp-badge" id="webgl-status">WebGL2 Ready</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== TAB 3: SCROLL TRACE (ZERO AI) ==================== -->
+      <section class="sp-pane" id="pane-scroll" role="tabpanel" aria-labelledby="tab-scroll" hidden>
+        <article class="sp-card">
+          <div class="sp-card__head">
+            <div class="sp-card__title"><span>Scroll Trace</span></div>
+            <span class="sp-badge cyan">Zero AI · DOM/SVG</span>
+          </div>
+          <p class="sp-desc">Pure deterministic viewport, scroll velocity, and Blink <code>:has()</code> style-invalidation monitor. Zero network, zero LLM tokens.</p>
+
+          <div class="sp-metrics">
+            <div class="sp-metric"><small>Scroll Y</small><b id="st-scroll-y">0 px</b></div>
+            <div class="sp-metric"><small>Progress</small><b id="st-scroll-pct">0%</b></div>
+            <div class="sp-metric"><small>Viewport</small><b id="st-viewport">—</b></div>
+            <div class="sp-metric"><small>Blink :has() Risk</small><b id="st-blink-risk">0 rules ✓</b></div>
+          </div>
+
+          <div class="sp-trace-bar" aria-label="Scroll progress"><i id="st-bar"></i></div>
+
+          <div class="sp-row">
+            <button type="button" class="sp-btn blue" id="st-snap">Capture Snapshot</button>
+            <button type="button" class="sp-btn" id="st-clear">Clear Trace</button>
+          </div>
+
+          <ul class="sp-trace-log" id="st-log">
+            <li><b>Ready</b><span>0 px · 0%</span></li>
+          </ul>
+        </article>
+      </section>
+    </div>
+
+  </aside>
+
+  <script src="newtab.js"></script>
+</body>
+</html>

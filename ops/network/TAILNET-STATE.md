@@ -80,3 +80,32 @@ policy removes access rather than adding it.
    devices.
 5. **The Steel browser stack is not running.** `apps/steel-browser` has never
    been started; that needs a shell on the VPS.
+
+## Aperture admin access (added 2026-12-05, apply pending)
+
+The snapshot above had **no** `tailscale.com/cap/aperture` grants, so the
+gateway fell back to the default "everyone is admin" behavior described in
+<https://tailscale.com/docs/aperture/how-to/set-up-admin-access>. The policy
+file now carries two explicit grants:
+
+- **grant 4** — `ingeniosity-a2a@github` -> `{ "role": "admin" }`
+- **grant 5** — `*` -> `{ "role": "user" }` (chat portal; own sessions, usage
+  and quotas only)
+
+Admin wins when a login matches both. The wildcard is not removed: it is
+narrowed from admin to user, so the saving login keeps access.
+
+**Status: not applied.** This workspace has no `TS_API_KEY`/OAuth client and
+the local `tailscaled` is down, so neither `tsgrant` nor the API can write the
+policy from here. Paste `tailnet-policy.live.hujson` into **Access controls ->
+policy file**, or apply it through the API with a `policy_file` token.
+
+Verify after applying:
+
+1. Open `http://aperture:4040/admin/settings/config` as
+   `ingeniosity-a2a@github`; you must be able to read and edit the config.
+2. As a non-admin member, open `/admin/` and confirm it redirects to `/chat`,
+   and that `/sessions`, `/usage` and `/quotas` show only that user's data.
+3. Confirm the gateway is reachable on the granted ports (`tcp:4040`,
+   `tcp:8443`, `tcp:80`) and that `/metrics` stays closed unless
+   `read_metrics` is granted.

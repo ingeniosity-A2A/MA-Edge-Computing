@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-sidebar-open="true">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AVA007 · Sidebar</title>
+  <link rel="stylesheet" href="newtab.css">
+  <style>
+    html, body { margin: 0; padding: 0; background: #101018; min-height: 100vh; }
+    .sidepanel-shell {
+      position: static;
+      width: 100%;
+      min-height: 100vh;
+      transform: none;
+      border-left: 0;
+      box-shadow: none;
+    }
+    .sp-close { display: none; }
+  </style>
+</head>
+<body>
+  <aside class="sidepanel-shell" id="sidepanel-shell" aria-label="AVA007 Sidebar">
+    <div class="sp-header">
+      <span><b>AVA007</b> · SIDEBAR</span>
+      <button type="button" class="sp-close" id="sp-close" title="Close sidebar" aria-label="Close sidebar">×</button>
+    </div>
+
+    <div class="sp-tabs" role="tablist" aria-label="Sidebar tabs">
+      <button type="button" class="sp-tab" role="tab" id="tab-gateway" data-sp-tab="gateway" aria-selected="true" aria-controls="pane-gateway">Gateway</button>
+      <button type="button" class="sp-tab" role="tab" id="tab-wave" data-sp-tab="wave" aria-selected="false" aria-controls="pane-wave">Distortion</button>
+      <button type="button" class="sp-tab" role="tab" id="tab-scroll" data-sp-tab="scroll" aria-selected="false" aria-controls="pane-scroll">Scroll Trace</button>
+    </div>
+
+    <div class="sp-body">
+      <!-- ==================== TAB 1: GATEWAY (APERTURE + NUTRIENT.IO) ==================== -->
+      <section class="sp-pane" id="pane-gateway" role="tabpanel" aria-labelledby="tab-gateway">
+        <!-- APERTURE BY TAILSCALE -->
+        <article class="sp-card" id="card-aperture">
+          <div class="sp-card__head">
+            <div class="sp-card__title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7fdcff" stroke-width="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94"/>
+              </svg>
+              <span>Aperture (Tailscale)</span>
+            </div>
+            <span class="sp-badge cyan">Identity Gateway</span>
+          </div>
+          <p class="sp-desc">Unified AI governance over your tailnet. Authenticates via Tailscale device identity with centralized provider keys, MCP connectors, guardrails, and Aperture Chat.</p>
+
+          <label class="sp-field">
+            Aperture Base URL (Tailnet)
+            <input type="text" id="gw-aperture-url" value="http://ai/v1/chat/completions">
+          </label>
+          <label class="sp-field">
+            Model Alias / Self-Hosted Route
+            <input type="text" id="gw-aperture-model" value="empero-ai/Qwythos-9B-v2-GGUF:MTP-Q4_K_M">
+          </label>
+
+          <div class="sp-row">
+            <button type="button" class="sp-btn primary" id="btn-bind-aperture">Route Layer 0 → Aperture</button>
+            <a class="sp-btn" href="https://tailscale.com/docs/aperture/what-is-aperture" target="_blank" rel="noopener noreferrer">Docs ↗</a>
+            <button type="button" class="sp-btn" id="btn-copy-aperture">Copy Env</button>
+          </div>
+          <pre class="sp-code" id="gw-aperture-status">OPENAI_BASE_URL="http://ai/v1" · Keyless tailnet identity</pre>
+        </article>
+
+        <!-- NUTRIENT.IO (DWS AI GATEWAY & DOCUMENT APIs) -->
+        <article class="sp-card" id="card-nutrient">
+          <div class="sp-card__head">
+            <div class="sp-card__title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7dedb1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="8" y1="13" x2="16" y2="13"/>
+                <line x1="8" y1="17" x2="13" y2="17"/>
+              </svg>
+              <span>NUTRIENT.io</span>
+            </div>
+            <span class="sp-badge">DWS AI + Docs</span>
+          </div>
+          <p class="sp-desc">Nutrient Document Web Services: OpenAI-compatible AI Gateway (<code>/ai/v1</code>), System One calibrated judgments (<code>/ai/v1/systemone</code>), Data Extraction, OCR, and PDF Processor APIs.</p>
+
+          <label class="sp-field">
+            Nutrient Endpoint Mode
+            <select id="gw-nutrient-mode">
+              <option value="https://api.nutrient.io/ai/v1/chat/completions">DWS AI Gateway · Chat (/ai/v1)</option>
+              <option value="https://api.nutrient.io/ai/v1/systemone">System One Judgments (/ai/v1/systemone)</option>
+              <option value="https://api.nutrient.io/processor/extract">Data Extraction / OCR (/processor)</option>
+              <option value="https://api.nutrient.io/processor/generate_pdf">PDF Processor (/processor/generate_pdf)</option>
+            </select>
+          </label>
+          <label class="sp-field">
+            DWS API Key (stored locally only: pdf_live_ / pdf_test_)
+            <input type="password" id="gw-nutrient-key" placeholder="pdf_live_..." autocomplete="off">
+          </label>
+
+          <div class="sp-row">
+            <button type="button" class="sp-btn primary" id="btn-bind-nutrient">Route Layer 0 → Nutrient</button>
+            <a class="sp-btn" href="https://www.nutrient.io/api/reference/ai-gateway/public/" target="_blank" rel="noopener noreferrer">API Ref ↗</a>
+            <button type="button" class="sp-btn" id="btn-copy-nutrient">Copy cURL</button>
+          </div>
+          <pre class="sp-code" id="gw-nutrient-status">https://api.nutrient.io/ai/v1 · Bearer pdf_live_...</pre>
+        </article>
+      </section>
+
+      <!-- ==================== TAB 2: DISTORTION-WAVE (ZERO AI) ==================== -->
+      <section class="sp-pane" id="pane-wave" role="tabpanel" aria-labelledby="tab-wave" hidden>
+        <article class="sp-card">
+          <div class="sp-card__head">
+            <div class="sp-card__title"><span>distortion-wave</span></div>
+            <span class="sp-badge amber">Zero AI · WebGL2</span>
+          </div>
+          <p class="sp-desc">Single-pass local WebGL2 transition lens shaped like <code>document.startViewTransition()</code>. Runs purely on GPU shaders with zero model calls.</p>
+
+          <div class="sp-row">
+            <button type="button" class="sp-btn blue" id="demo-fire">Fire Wave on Gate</button>
+            <button type="button" class="sp-btn" id="demo-like" aria-pressed="false">♥ <span>128</span></button>
+            <button type="button" class="sp-btn" id="demo-status" data-i="0">● <span>Online</span></button>
+          </div>
+
+          <label class="sp-field">
+            Duration (<output id="tDurOut">auto</output>)
+            <input id="tDur" type="range" min="0" max="4000" step="100" value="0">
+          </label>
+          <label class="sp-field">
+            Intensity (<output id="tIntOut">1.0</output>)
+            <input id="tInt" type="range" min="0" max="2" step="0.1" value="1">
+          </label>
+          <label class="sp-field">
+            Easing
+            <select id="tEase">
+              <option>cubic-bezier(0.2, 1, 0.3, 1)</option>
+              <option>ease-in-out</option>
+              <option>ease-out</option>
+              <option>linear</option>
+            </select>
+          </label>
+          <label class="sp-field">
+            Palette
+            <select id="tPal">
+              <option value="">each component's own</option>
+              <option value="aurora">aurora</option>
+              <option value="ocean">ocean</option>
+              <option value="mint">mint</option>
+              <option value="ember">ember</option>
+            </select>
+          </label>
+
+          <pre class="sp-code" id="tCode">setWaveDefaults({})</pre>
+          <div class="sp-row">
+            <span class="sp-badge" id="webgl-status">WebGL2 Ready</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== TAB 3: SCROLL TRACE (ZERO AI) ==================== -->
+      <section class="sp-pane" id="pane-scroll" role="tabpanel" aria-labelledby="tab-scroll" hidden>
+        <article class="sp-card">
+          <div class="sp-card__head">
+            <div class="sp-card__title"><span>Scroll Trace</span></div>
+            <span class="sp-badge cyan">Zero AI · DOM/SVG</span>
+          </div>
+          <p class="sp-desc">Pure deterministic viewport, scroll velocity, and Blink <code>:has()</code> style-invalidation monitor. Zero network, zero LLM tokens.</p>
+
+          <div class="sp-metrics">
+            <div class="sp-metric"><small>Scroll Y</small><b id="st-scroll-y">0 px</b></div>
+            <div class="sp-metric"><small>Progress</small><b id="st-scroll-pct">0%</b></div>
+            <div class="sp-metric"><small>Viewport</small><b id="st-viewport">—</b></div>
+            <div class="sp-metric"><small>Blink :has() Risk</small><b id="st-blink-risk">0 rules ✓</b></div>
+          </div>
+
+          <div class="sp-trace-bar" aria-label="Scroll progress"><i id="st-bar"></i></div>
+
+          <div class="sp-row">
+            <button type="button" class="sp-btn blue" id="st-snap">Capture Snapshot</button>
+            <button type="button" class="sp-btn" id="st-clear">Clear Trace</button>
+          </div>
+
+          <ul class="sp-trace-log" id="st-log">
+            <li><b>Ready</b><span>0 px · 0%</span></li>
+          </ul>
+        </article>
+      </section>
+    </div>
+
+  </aside>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

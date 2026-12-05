@@ -91,7 +91,17 @@ docker info >/dev/null 2>&1 || die "the docker daemon is not reachable (try: sud
 say "Steel Browser → ${STEEL_BIND_IP}:3000 (CDP ${STEEL_BIND_IP}:9223)"
 say "DOMAIN=$DOMAIN  CDP_DOMAIN=$CDP_DOMAIN"
 
-"${COMPOSE[@]}" up -d
+# ── AVA-007 extension verification ───────────────────────────────────────────
+# The 7 UI files are frozen assets; this only checks their contract before the
+# image build bakes them in.
+if command -v python3 >/dev/null 2>&1; then
+  say "verifying AVA-007 extension"
+  python3 "$DIR/scripts/verify-extension.py" || die "extension verification failed"
+else
+  warn "python3 not found; skipping static extension verification"
+fi
+
+"${COMPOSE[@]}" up -d --build
 
 if ! wait_http "http://${PROBE_HOST}:3000/v1/health" "Steel API healthy (/v1/health)" 60; then
   warn "Steel API did not answer on http://${PROBE_HOST}:3000/v1/health within 120s"

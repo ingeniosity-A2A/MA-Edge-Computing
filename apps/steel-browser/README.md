@@ -27,6 +27,66 @@ STEEL_BIND_IP=100.91.36.108 ./launch-stack.sh
 | `http://<bind>:3000/v1/health` | health check the launch script waits on |
 | `http://<bind>:9223/json/version` | CDP, what `apps/exo-gateway` drives |
 
+## AVA-007 custom UI
+
+`extensions/steel-custom-ui/` is the hand-built Manifest V3 extension. The
+`Dockerfile` bakes it into the image at `/app/api/extensions/steel-custom-ui`;
+the base image's own extensions are left alone. Rebuild after changing it — a
+bind mount is not used.
+
+The 7 files are **frozen assets**:
+
+```
+manifest.json  background.js  newtab.html  newtab.css
+newtab.js      sidepanel.html  sidepanel.js
+```
+
+Do not regenerate, restyle, or reformat them. `FROZEN-UI.sha256` records their
+hashes; `scripts/verify-extension.py` checks the MV3 contract (manifest fields,
+no inline scripts, DOM ids referenced by the JS, no CDN, no `:has()`). Both run
+before `docker compose up --build` in `launch-stack.sh`.
+
+UI surface, as built:
+
+- **Streaming Intelligence header** — full-width 320 px, 18-path neon SVG wave
+  and 35 particles; adjustments are hidden and exposed through `window.AVA007`.
+- **Layer 0 information gate** — PDF/image/URL intake flanked by the 64-segment
+  conic-halo vintage speakers (`speaker_0` / `speaker_1`), driven by
+  `window.NemotronDiarizer.feedLogits([p0, p1])`.
+- **Mechanical plugin toolbar** — Tailscale (T), Telnyx (X), huggingface.co (H),
+  OpenCode (O), Kiri AI (K), browserpod.io (B), Side Panel (S), amber Gateway
+  (G), and the vertical Dev Mode (D) switch; state via `window.AVA007Dock`.
+- **Native side panel** — Gateway (Aperture + NUTRIENT.io), zero-AI Distortion
+  (local WebGL2), and zero-AI Scroll Trace.
+
+### Stream adapter
+
+`extensions/steel-custom-ui/exo-stream.js` is additive: it tails the gateway's
+NDJSON and calls `window.AVA007.setMode('streaming')` and
+`window.NemotronDiarizer.feedLogits([p0, p1])`. It does not touch the HTML,
+CSS, speakers, wave, or dock. `newtab.js` has a small loader for it, and the
+manifest grants `host_permissions` for the gateway origin.
+
+Default gateway: `https://ingeniosity.tech` (Cloudflare). Set the bearer token
+once:
+
+```js
+EXOStream.setToken('<bearer>')
+```
+
+It is stored in `chrome.storage.local`; the next new tab connects
+automatically. `EXOStream.config({ url, area })`, `disconnect()` and `status()`
+are available in the console. DevTools-only overrides
+`window.EXO_STREAM_URL` / `window.EXO_STREAM_TOKEN` are not persisted.
+
+The Cloudflare tunnel must route `ingeniosity.tech` (or a configured
+subdomain) to the stream gateway; `cloudflared` may dial `127.0.0.1:9495`.
+The container reaches the public hostname, not the host loopback. If the
+tunnel mounts the gateway under a path prefix, set it with
+`EXOStream.config({ url })`. Binding the gateway off loopback
+(`EXO_GATEWAY_BIND`) is only needed for direct container-to-host access, not
+for the Cloudflare path.
+
 ## Security boundary
 
 Steel Browser has **no authentication** on 3000 or 9223. Anyone who can reach
@@ -47,5 +107,5 @@ firewall are the boundary:
   copies them into `websocketUrl` and `sessionViewerUrl`.
 - `apps/exo-gateway` reads `STEEL_CDP_URL` (default `ws://127.0.0.1:3000/`) —
   point it at the CDP endpoint you actually published.
-- No custom new-tab extension is shipped in this repository; the image's own UI
-  is used as-is.
+- The custom new-tab extension is baked into the locally built image; see
+  **AVA-007 custom UI** above. The files are frozen — do not regenerate them.

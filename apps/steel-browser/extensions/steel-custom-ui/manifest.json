@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "AVA007 Steel Browser Custom UI",
+  "version": "1.2.0",
+  "description": "AVA-007 320px streaming header, Layer 0 Gate with Nemotron-3 flanking speakers, AVA007 plugin toolbar (Tailscale, Telnyx, HuggingFace, OpenCode, Kiri AI, BrowserPod.io), and Sidebar with Gateway (Aperture, NUTRIENT.io), Distortion-Wave & Scroll Trace.",
+  "permissions": [
+    "sidePanel",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://ingeniosity.tech/*",
+    "https://*.ingeniosity.tech/*"
+  ],
+  "action": {
+    "default_title": "Open AVA007 Sidebar (Gateway \u00b7 Distortion \u00b7 Scroll Trace)"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  }
+}

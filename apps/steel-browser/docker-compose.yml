@@ -12,7 +12,10 @@
 
 services:
   steel-browser:
-    image: ghcr.io/steel-dev/steel-browser:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: steel-ava007:local
     container_name: steel-browser
     restart: unless-stopped
     ports:
@@ -30,6 +33,11 @@ services:
       # Keep the profile out of the container layer so logins survive restarts.
       CHROME_USER_DATA_DIR: /app/api/user-data-dir
       LOG_STORAGE_ENABLED: "true"
+    # The AVA-007 new tab can read the Exoskeleton stream gateway on the host.
+    # The gateway binds loopback by default, which a container cannot reach:
+    # start it with EXO_GATEWAY_BIND set to the docker bridge or tailnet address.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - steel-user-data:/app/api/user-data-dir
       - steel-logs:/data/logs
