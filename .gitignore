@@ -2,3 +2,6 @@
 # Local clone of the separate Exoskeleton project (cross-repo work only)
 /src-exoskeleton/
 __pycache__/
+
+# CMake build output for the Steel browser
+apps/steel-browser/build/

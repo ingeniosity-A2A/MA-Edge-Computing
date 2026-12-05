@@ -19,6 +19,23 @@ STEEL_BIND_IP=100.91.36.108 ./launch-stack.sh
 ./launch-stack.sh --down
 ```
 
+### CMake targets
+
+The original `CMakeLists.txt` is included. It has no compiled targets; it
+wraps the same verifier and Docker steps:
+
+```sh
+cmake -S . -B build -G Ninja
+cmake --build build --target verify-ui       # static extension/DOM check
+cmake --build build --target docker-build
+cmake --build build --target docker-up
+cmake --build build --target docker-session
+cmake --build build --target docker-verify
+cmake --build build --target docker-down
+```
+
+`verify-ui` needs only Python 3. The `docker-*` targets need Docker.
+
 ## Endpoints
 
 | endpoint | purpose |
