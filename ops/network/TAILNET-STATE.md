@@ -81,31 +81,34 @@ policy removes access rather than adding it.
 5. **The Steel browser stack is not running.** `apps/steel-browser` has never
    been started; that needs a shell on the VPS.
 
-## Aperture admin access (added 2026-12-05, apply pending)
+## Aperture admin access (applied 2026-12-05)
 
-The snapshot above had **no** `tailscale.com/cap/aperture` grants, so the
-gateway fell back to the default "everyone is admin" behavior described in
-<https://tailscale.com/docs/aperture/how-to/set-up-admin-access>. The policy
-file now carries two explicit grants:
+Aperture shipped with its default admin grant (`"src": ["*"]`), so every
+tailnet identity could open the admin dashboard. That default lives in the
+**Aperture gateway configuration**, not the tailnet policy file; a policy-file
+grant cannot narrow it.
 
-- **grant 4** — `ingeniosity-a2a@github` -> `{ "role": "admin" }`
-- **grant 5** — `*` -> `{ "role": "user" }` (chat portal; own sessions, usage
-  and quotas only)
+Applied through the Aperture config API on the live gateway (`aperture` =
+`100.121.66.90`, the `hosts.aperture` alias; dashboard on
+`http://aperture/admin/`, port 80):
 
-Admin wins when a login matches both. The wildcard is not removed: it is
-narrowed from admin to user, so the saving login keeps access.
+- **admin** — `ingeniosity-A2A@github` (the exact login reported by
+  `tailscale status`)
+- **user** — `*` (chat portal, own sessions/usage/quotas, all models, system
+  tools)
 
-**Status: not applied.** This workspace has no `TS_API_KEY`/OAuth client and
-the local `tailscaled` is down, so neither `tsgrant` nor the API can write the
-policy from here. Paste `tailnet-policy.live.hujson` into **Access controls ->
-policy file**, or apply it through the API with a `policy_file` token.
+The save returned `configuration saved` / `applied`; `GET /api/config`
+afterwards reports hash `c01e2b5d09c243e5` with the explicit admin source and
+a user-only wildcard.
 
-Verify after applying:
+The tailnet policy file is intentionally unchanged. Define an Aperture grant
+in exactly one place; the docs also note that a policy-file grant without
+`dst` is silently a no-op.
 
-1. Open `http://aperture:4040/admin/settings/config` as
-   `ingeniosity-a2a@github`; you must be able to read and edit the config.
-2. As a non-admin member, open `/admin/` and confirm it redirects to `/chat`,
-   and that `/sessions`, `/usage` and `/quotas` show only that user's data.
-3. Confirm the gateway is reachable on the granted ports (`tcp:4040`,
-   `tcp:8443`, `tcp:80`) and that `/metrics` stays closed unless
-   `read_metrics` is granted.
+Verify:
+
+1. `http://aperture/admin/settings/config` as `ingeniosity-A2A@github` loads
+   and can save.
+2. A different member opening `/admin/` lands on `/chat`; `/sessions`,
+   `/usage` and `/quotas` show only that member's data.
+3. `/metrics` stays closed unless `read_metrics` is granted.

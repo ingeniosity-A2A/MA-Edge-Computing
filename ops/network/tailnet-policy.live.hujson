@@ -6,11 +6,6 @@
 // pasting into the admin console (Access controls → policy file) or replacing
 // wholesale through the API.
 //
-// 2026-12-05: added the Aperture admin + user grants (grants 4 and 5). They are
-// NOT yet confirmed applied: this workspace has no TS_API_KEY and the local
-// tailscaled is down. Apply in the admin console, then verify per
-// TAILNET-STATE.md.
-//
 // This is NOT the same policy as ./tailnet-policy.hujson. That file is a
 // proposed deny-by-default design for rustunnel; this one is what the tailnet
 // enforces today. TAILNET-STATE.md records the difference. Read that before
@@ -71,33 +66,9 @@
       "src": ["autogroup:member", "tag:aperture", "tag:vps"],
       "dst": ["aperture", "tag:aperture"],
       "ip":  ["tcp:4040", "tcp:8443", "tcp:80"]
-    },
-
-    // 4. Aperture admin. New gateways grant admin to everyone by default; this
-    //    pin replaces that wildcard. Only this login may open /admin/, read
-    //    organization-wide sessions and usage, and refill quota buckets.
-    //    Admin takes precedence when a user also matches grant 5.
-    {
-      "src": ["ingeniosity-a2a@github"],
-      "app": {
-        "tailscale.com/cap/aperture": [
-          { "role": "admin" }
-        ]
-      }
-    },
-
-    // 5. Every other authenticated member keeps the chat portal and their own
-    //    sessions, usage and quotas. No admin dashboard, no org-wide data.
-    {
-      "src": ["*"],
-      "app": {
-        "tailscale.com/cap/aperture": [
-          { "role": "user" }
-        ]
-      }
     }
 
-    // 6. NOT ACTIVE — ephemeral runners tagged tag:ava-007 are default-denied
+    // 4. NOT ACTIVE — ephemeral runners tagged tag:ava-007 are default-denied
     //    today. If they need the Aperture gateway, uncomment and re-validate:
     //
     // {

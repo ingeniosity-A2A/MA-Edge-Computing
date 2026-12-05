@@ -1,4 +1,4 @@
-# FROZEN UI — do not regenerate
+# FROZEN UI — do not regenerate (updated 2026-12-05)
 
 The seven files in `extensions/steel-custom-ui/` are hand-built, hand-edited
 assets. They are not generated from a description, a screenshot, or a prompt.
@@ -26,6 +26,19 @@ Rules:
     manifest.json background.js newtab.html newtab.css \
     newtab.js sidepanel.html sidepanel.js) > FROZEN-UI.sha256
   ```
+
+## Provenance (verified 2026-12-05)
+
+This manifest is current, not a carry-over from an earlier build:
+
+- Source archive: `steel-ava007-browser-repo (1).zip` at the repository root,
+  committed in `000cc05` (`Broswer files`). The files were extracted from
+  `api/extensions/steel-custom-ui/`.
+- Five files are byte-identical to that archive: `background.js`,
+  `newtab.html`, `newtab.css`, `sidepanel.html`, `sidepanel.js`.
+- `manifest.json` and `newtab.js` differ only by the two additions below.
+- `FROZEN-UI.sha256` was regenerated on 2026-12-05 after those additions, and
+  `scripts/verify-extension.py` passes against this tree.
 
 ## Permitted wiring edits (2026-12-05)
 
