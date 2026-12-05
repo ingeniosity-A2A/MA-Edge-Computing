@@ -29,7 +29,11 @@ and [AVA-007 Edge Connectivity Runbook](docs/AVA007_EDGE_CONNECTIVITY_RUNBOOK.md
 
 ## Sensory Nodes
 
-Node implementations live in `Sensory-Nodes/`. No nodes are defined in this repository yet.
+Sensory node implementations live in `Sensory-Nodes/`.
+
+## Capability Nodes
+
+- [Appless-Beeper](<Capability Node/Appless-Beeper/README.md>) — app-less omnibus node: VCard SDUI dashboards, SMS dispatch, telemetry ingestion, and a short-term ledger in Rust. Build and test with `cargo test` in that directory.
 
 ## RAN and radio stack
 

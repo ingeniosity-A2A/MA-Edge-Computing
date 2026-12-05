@@ -1,0 +1,6 @@
+/target
+Cargo.lock
+*.vcf
+omnibus_dashboard*.html
+omnibus_ledger.jsonl
+omnibus_vault/

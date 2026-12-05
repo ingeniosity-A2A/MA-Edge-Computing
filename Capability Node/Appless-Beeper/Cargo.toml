@@ -1,0 +1,33 @@
+[package]
+name = "beeper"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+description = "Omnibus node of the 2nd Cybernetic Framework: app-less VCard dashboards, server-driven UI, SMS dispatch and telemetry upload receiver over the Tailscale/Wi-Fi overlay."
+license = "MIT"
+keywords = ["vcard", "sdui", "http-server", "telnyx", "telemetry"]
+categories = ["web-programming::http-server", "network-programming"]
+
+[lib]
+name = "beeper"
+path = "src/lib.rs"
+
+[[bin]]
+name = "beeper"
+path = "src/main.rs"
+
+[features]
+default = []
+# Enables the direct HTTPS Telnyx client (SmsProvider::TelnyxProvider).
+# Without it the crate compiles with zero third-party dependencies and
+# dispatches SMS through a plain-HTTP webhook gateway (e.g. a Cloudflare
+# Worker relay or the Termux:API bridge) or the built-in dry-run provider.
+telnyx = ["dep:ureq"]
+
+[dependencies]
+ureq = { version = "2", optional = true, default-features = false, features = ["tls"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
