@@ -1,223 +1,138 @@
-# rustunnel between the OVH VPS and the Galaxy S26 Ultra
+# Rustunnel transport — VPS and Android edge nodes
 
-Reverse-proxy transport for exposing a service running on the phone through the
-VPS. Companion to the [AVA-007 Edge Connectivity Runbook](../../../docs/AVA007_EDGE_CONNECTIVITY_RUNBOOK.md)
-(§12 bootstrap, §13 provider decision) and to Exoskeleton's
-`docs/RUSTUNNEL_TRANSPORT_ARCHITECTURE_AUDIT_2026-11-05.md`.
+**Role:** optional application-layer service transport alongside Tailscale.  
+**Status:** design/runbook only; Rustunnel is **not deployed or end-to-end tested** in this environment.  
+**Canonical document:** this file owns the Rustunnel design, deployment gates, and acceptance evidence. Do not create a second Rustunnel/5G integration specification; update this document as evidence changes.
 
-**Status: not deployed, not tested.** Nothing in this directory has been run on
-the VPS or the phone. The commands below are derived from the project's own
-documentation (`rustunnel.com/docs`, `joaoh82/rustunnel`, AGPL) and the two
-hosts' tailnet console exports; the deployment steps themselves are unmeasured
-until someone runs them on the hosts.
+## Architecture contract
 
-## Host facts (from the console exports)
+- **Tailscale remains the network identity and access-control plane.** Its node identities, grants, routes, and Android VPN lifecycle remain authoritative.
+- **Rustunnel is an application-layer tunnel/reverse-proxy transport.** It can publish a selected service through an authenticated tunnel; it is not a replacement VPN, general-purpose routed mesh, or substitute for Tailscale grants.
+- **A2A is the application/protocol layer.** It consumes authorized connectivity; it does not own network attachment or tunnel establishment.
+- **MA-Edge-Computing owns the transport integration.** AVA-007 and Exoskeleton consume a provider interface rather than embedding Rustunnel-specific control logic.
+- **Android owns cellular/Wi-Fi attachment and the Tailscale app lifecycle.** Termux hosts user-space clients and diagnostics; it cannot manufacture modem capabilities or change carrier registration.
+- **No public ingress by default.** Start with tailnet-only reachability. Public exposure requires a separate, explicit security decision.
 
-| | VPS | S26 Ultra |
-|---|---|---|
-| Tailscale name | `vps-73b462c2` | `brianqs-s26-ultra-1` |
-| Tailscale IPv4 | `100.91.36.108` | `100.121.129.77` |
-| MagicDNS | `vps-73b462c2.tail5f91a8.ts.net` | `brianqs-s26-ultra-1.tail5f91a8.ts.net` |
-| OS | Linux `7.0.0-42-generic` (Ubuntu) | Android 17 |
-| Tailscale | 1.104.5 | 1.104.6 |
-| Public endpoint | `40.160.36.228:41641` | none advertised |
-| Role | exit node allowed, no subnet routes | subnets approved, **machine not connected** |
-| TLS cert on ts.net name | valid ~3 months | valid |
-| Live listeners | `:22` ssh, `:53` resolved, `:443` **tailscaled**, `:6768`, `:54422`, `:58983` | none reported |
+The intended topology is:
 
-Two of these decide the design:
+`S26 Ultra / edge node → Android IP uplink → Tailscale identity + grants → Rustunnel tunnel → selected VPS/edge service`
 
-1. **`tailscaled` already owns `100.91.36.108:443`** (Tailscale Serve, valid
-   ts.net certificate). A rustunnel server configured with `https_port = 443`
-   and a default `0.0.0.0` bind will fail to bind, or silently take the port
-   from Serve. Check `ss -tlnp | grep -E ':(443|4040|8443|9090)\b'` on the VPS
-   before starting anything.
-2. **The phone is currently not connected to the tailnet.** Every plan below
-   reaches the control plane over the tailnet, so bringing the phone's Tailscale
-   client to `Connected` is step zero, not an afterthought.
+Tailscale and Rustunnel operate at different layers and may coexist. A successful Tailscale peer connection does not prove Rustunnel works; a working Rustunnel tunnel does not prove the underlying service is authorized correctly.
 
-## Two topologies — pick one before writing config
+## Known node and policy evidence
 
-### A. Tailnet-only (recommended, matches the runbook and the audit)
+The repository's `ops/network/TAILNET-STATE.md` records a live-policy snapshot read on **2026-12-01**. Treat it as a dated snapshot, not live telemetry.
 
-The VPS control plane and TCP tunnel ports are reachable only over the tailnet;
-nothing new is published to the internet.
+| Node | Tailnet address | Recorded role |
+|---|---:|---|
+| VPS `vps-73b462c2` | `100.91.36.108` | Linux host |
+| S26 Ultra `brianqs-s26-ultra-1` | `100.121.129.77` | Android edge node |
 
-- `control_port = 4040` bound to the tailnet interface (or firewalled to
-  `100.121.129.77` only, never to `0.0.0.0`).
-- `dashboard_port = 8443` on loopback; administer over `ssh -L`.
-- `:9090` metrics on loopback, no firewall rule.
-- TLS: the VPS already has a valid certificate for
-  `vps-73b462c2.tail5f91a8.ts.net` (`tailscale cert`). Point `cert_path` /
-  `key_path` at it.
-- Client: `server: vps-73b462c2.tail5f91a8.ts.net:4040`.
-- **Use `rustunnel tcp <port>`, not `rustunnel http`.** HTTP tunnels route by
-  subdomain, which needs a wildcard DNS record; `*.tail5f91a8.ts.net` does not
-  exist and cannot be created by us, so `--subdomain` cannot resolve.
-- Result: `tcp://vps-73b462c2.tail5f91a8.ts.net:<20000-20099>` reachable only
-  from tailnet members.
+The December 1 policy snapshot records the live mesh grant permitting TCP `4040`, `8443`, and `80` between the named tailnet nodes/tags. It does **not** establish that a Rustunnel process is installed, listening, authenticated, or passing data. It also does not establish permission for a proposed TCP forwarding range such as `20000-20050`; verify and authorize the actual range before using it.
 
-### B. Public ingress (needs an explicit decision, and a domain)
+Re-check current node status, grants, routes, addresses, and host listeners before deployment. Do not apply a proposed policy file over the live policy without reviewing the delta in `ops/network/TAILNET-STATE.md`.
 
-This is what the pasted instructions assumed. It publishes the phone's service
-to the internet and requires all of:
+## Exposure design
 
-- A domain you control with `A` for the base name and `A *.<base>` pointing at
-  the VPS public IP `40.160.36.228`.
-- Ports 80/443 open publicly; `4040` open **only** to the tailnet, not the
-  internet.
-- A real certificate for the base name and its wildcard (Certbot DNS-01, or
-  `acme_enabled = true` with a Cloudflare token).
-- Resolution of the `:443` conflict above: move Tailscale Serve off 443 or run
-  rustunnel's edge on different ports behind the existing listener.
-- Acceptance of the audit's gate 2: dashboard, metrics, PostgreSQL and the
-  request inspector stay private; only the intended edge listeners are exposed.
+### Private tailnet-only mode — default
 
-Nothing in the repo currently authorizes public exposure of this host. The
-runbook's posture is private-endpoint ("Keep the control API on loopback or a
-private tailnet interface; do not publish port 8080 to the public internet"),
-so variant B should be treated as an operator decision recorded somewhere, not
-a default.
+- Bind the Rustunnel control plane only to the VPS tailnet interface, or restrict it with host firewall rules to the required tailnet peers.
+- Keep the dashboard, metrics, PostgreSQL, request inspector, and administrative APIs on loopback or another private management path.
+- Use a dedicated per-purpose tunnel credential. Never commit tokens or database passwords.
+- Allow only the specific data-plane port range required by the selected tunnel. Confirm that the live Tailscale grants and VPS firewall both permit that range.
+- Keep destination-service authentication enabled. A Rustunnel token is not a Tailscale identity or an Exoskeleton Grant.
 
-## Server (VPS, variant A)
+### Public ingress — not approved
+
+Public ingress requires an explicit operator decision, controlled DNS, valid TLS, reviewed authentication/rate limits/audit logging, and a narrowly scoped public firewall policy. It also requires resolving the existing VPS HTTPS listener ownership before selecting ports. Nothing in this repository authorizes publishing the VPS or phone services to the public internet.
+
+## Port and listener constraints
+
+The last Rustunnel planning snapshot proposed control TCP `4040`, dashboard TCP `8443`, and a TCP forwarding range. These are **proposed Rustunnel settings, not verified Rustunnel listeners**.
+
+Existing infrastructure constraints must be preserved:
+
+- Tailscale Serve currently owns the VPS HTTPS entry point on `:443`; do not configure Rustunnel to bind `:443` without a deliberate listener/Serve design.
+- Existing VPS `:6768` access is a separate service path and must not be repointed or disrupted as part of Rustunnel setup.
+- Existing Steel Browser API `:3000` and CDP `:9223` are separate browser services. Rustunnel must not take either port.
+- Existing `:8443` relay/Funnel usage is protected; do not assume it is available for a Rustunnel dashboard.
+- Inspect current listeners and Tailscale Serve configuration immediately before any deployment. Historical port snapshots are not authority to bind a port.
+
+## Deployment gates
+
+Do not install or start Rustunnel until all gates below are satisfied:
+
+1. **Source gate:** inspect the upstream repository `https://github.com/joaoh82/rustunnel`, select and record an immutable commit/tag, review its license and build instructions, and verify the actual CLI/config schema at that revision.
+2. **Topology gate:** confirm tailnet-only mode, node identities, bind addresses, control port, forwarding range, and the intended destination service.
+3. **Policy gate:** confirm the live Tailscale grants authorize the selected peers and ports. Do not broaden grants to an unrestricted mesh as a shortcut.
+4. **Host gate:** inspect current listeners, firewall rules, Tailscale Serve mappings, available disk/RAM, and service ownership on both hosts.
+5. **Credential gate:** generate separate credentials for the server administrator and each tunnel purpose; store them outside Git and rotate/revoke them independently.
+6. **Service gate:** run the server as an unprivileged dedicated account; keep database and management surfaces private; use verified TLS configuration.
+7. **Client gate:** build/install the Android client only after the server schema and pinned source revision are verified. Account for Android battery management and Termux process lifecycle.
+8. **Acceptance gate:** prove authenticated control-plane connection and a real end-to-end data-plane transfer from the phone, then test reconnect and revocation.
+
+### Read-only preflight
+
+Run these checks on the VPS before selecting ports or installing anything:
 
 ```bash
-# 1. Build (as a normal user, not root)
-apt update && apt install -y pkg-config libssl-dev curl git build-essential
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh && . "$HOME/.cargo/env"
-git clone https://github.com/joaoh82/rustunnel.git && cd rustunnel
-cargo build --release -p rustunnel-server -p rustunnel-client
-
-# 2. Service user and directories
-sudo useradd --system --no-create-home --shell /usr/sbin/nologin rustunnel
-sudo mkdir -p /etc/rustunnel /var/lib/rustunnel
-sudo chown rustunnel:rustunnel /var/lib/rustunnel && sudo chmod 750 /var/lib/rustunnel
-sudo install -Dm755 target/release/rustunnel-server /usr/local/bin/rustunnel-server
-
-# 3. PostgreSQL — required: tokens, tunnel history and audit log live here
-sudo apt install -y postgresql postgresql-contrib
-sudo systemctl enable --now postgresql
-sudo -u postgres psql <<'SQL'
-CREATE USER rustunnel WITH PASSWORD 'CHANGE_ME';
-CREATE DATABASE rustunnel OWNER rustunnel;
-GRANT ALL PRIVILEGES ON DATABASE rustunnel TO rustunnel;
-SQL
+echo '=== NODE ==='
+hostname
+tailscale status
+tailscale ip -4
+echo '=== LISTENERS ==='
+sudo ss -lntup
+echo '=== TAILSCALE SERVE ==='
+tailscale serve status
+echo '=== EXISTING SERVICES ==='
+sudo systemctl --no-pager --type=service --state=running
+echo '=== TOOLCHAIN ==='
+rustc --version 2>&1 || true
+cargo --version 2>&1 || true
 ```
 
-`/etc/rustunnel/server.toml` — schema migrations run on first start, no manual SQL:
+On the S26 Ultra, verify Android has working IP connectivity first, then confirm the Tailscale app reports Connected. Use Termux only for user-space diagnostics and the Rustunnel client. Do not infer 5G registration from a successful internet request; verify radio technology in Android's permitted system surfaces.
 
-```toml
-[server]
-domain           = "vps-73b462c2.tail5f91a8.ts.net"
-control_port     = 4040
-dashboard_port   = 8443
-dashboard_origin = "http://localhost:8443"
-# Edge ports are unused in variant A (TCP tunnels only); leave them unset or
-# point them at a non-conflicting tailnet port, never 443 while Serve owns it.
+## Required acceptance evidence
 
-[tls]
-cert_path = "/etc/rustunnel/tls/fullchain.pem"   # from: tailscale cert ...
-key_path  = "/etc/rustunnel/tls/privkey.pem"
+Record each layer independently. A pass at one layer does not imply a pass at another.
 
-[auth]
-admin_token  = "<openssl rand -hex 32>"
-require_auth = true
-max_failed_auth_per_minute = 10
+- [ ] Current VPS and S26 node identities/addresses confirmed.
+- [ ] Current Tailscale grants and routes reviewed; only required peers/ports authorized.
+- [ ] Cellular/Wi-Fi uplink works on the phone; connection type is recorded.
+- [ ] Tailscale reports both nodes online and a peer/path test succeeds.
+- [ ] Rustunnel source revision, binary versions, and effective configuration recorded.
+- [ ] Server runs as an unprivileged account; management/database surfaces are private.
+- [ ] Authenticated control-plane connection succeeds.
+- [ ] A known, non-sensitive test service passes end-to-end over the tunnel.
+- [ ] Invalid/revoked credentials are rejected.
+- [ ] Tunnel recovers after client reconnect, phone sleep/wake, network transition, and server restart.
+- [ ] Publicly reachable ports match the approved topology; no unintended listener is exposed.
+- [ ] Destination service authorization remains effective independently of Rustunnel.
 
-[database]
-url           = "postgresql://rustunnel:CHANGE_ME@localhost:5432/rustunnel"
-captured_path = "/var/lib/rustunnel/captured.db"
+Do not mark Rustunnel deployed until the acceptance evidence is captured from both hosts.
 
-[logging]
-level  = "info"
-format = "json"
-audit_log_path = "/var/lib/rustunnel/audit.log"
+## Network observability app — planned after browser access is stable
 
-[limits]
-max_tunnels_per_session    = 2
-max_connections_per_tunnel = 50
-rate_limit_rps             = 50
-ip_rate_limit_rps          = 50
-request_body_max_bytes     = 10485760
-tcp_port_range             = [20000, 20050]
-```
+The next product is a network operations view, not another static architecture document. Build it after the mobile browser/front door is proven working.
 
-```bash
-sudo chown root:rustunnel /etc/rustunnel/server.toml && sudo chmod 640 /etc/rustunnel/server.toml
-sudo install -Dm644 deploy/rustunnel.service /etc/systemd/system/rustunnel.service
-sudo systemctl daemon-reload && sudo systemctl enable --now rustunnel.service
+Initial read-only scope:
 
-# 4. Verify — status over loopback only
-curl -s http://localhost:8443/api/status
-ss -tlnp | grep -E ':(4040|8443|9090|200[0-9][0-9])\b'
-journalctl -u rustunnel.service --no-pager | tail -30
-```
+- **Nodes:** VPS, S26 Ultra, Aperture peers, and registered capability/edge nodes; identity, role, address, online state, last-seen time.
+- **Links:** Tailscale peer relationships, direct versus relay path where available, latency, packet loss, and route/grant context.
+- **Transports:** Tailscale and Rustunnel shown as distinct layers; control-plane and data-plane health must not be conflated.
+- **Services:** known listeners and service health, with explicit source and observation timestamp.
+- **Events:** connect/disconnect, path changes, tunnel failures, credential rejection, and service health transitions.
+- **Security:** grants and exposure posture shown as observed/configured state; never expose tokens, private keys, or secret config.
+- **Provenance:** every displayed state carries its source, timestamp, and confidence/staleness indicator.
 
-Firewall (variant A): allow `4040` from `100.121.129.77` only; leave 80/443/8443/9090
-closed. `:4040` answers plain HTTP with `HTTP/0.9` — that is the WebSocket
-control plane, not a fault.
+Start with read-only discovery and telemetry. Do not let the dashboard silently edit Tailscale policy, open firewall ports, create tunnels, or change node configuration. Any later control actions require explicit authorization, narrow scopes, and an auditable confirmation path.
 
-## Client (S26 Ultra, Termux)
+The browser front door and its existing Steel Browser services must be verified first. Preserve the frozen frontend assets and existing `:3000`, `:9223`, `:6768`, and `:8443` ownership during that work.
 
-Install Termux from F-Droid or the GitHub release, not Google Play.
+## Upstream reference
 
-```bash
-pkg update && pkg upgrade -y
-pkg install git rust openssl make clang -y
-git clone https://github.com/joaoh82/rustunnel.git && cd rustunnel
-cargo build --release -p rustunnel-client      # -j 2 if the build gets killed
-install -Dm755 target/release/rustunnel "$PREFIX/bin/rustunnel"
-rustunnel --version
-```
-
-```bash
-rustunnel setup
-#   Region [auto / eu / us / ap / self-hosted]: self-hosted
-#   Tunnel server address: vps-73b462c2.tail5f91a8.ts.net:4040   <- host:port, not an https URL
-#   Auth token: <token from the VPS dashboard>
-
-rustunnel tcp 8022            # SSH on the phone, allocated a port in 20000-20050
-rustunnel tcp 8080            # or a local web/API service
-```
-
-`rustunnel http <port>` will fail to produce a usable URL here: it needs a
-wildcard DNS name under `server.domain`, which variant A does not publish.
-
-Android behaviour that breaks long-lived clients: acquire the Termux wakelock
-(notification → Acquire wakelock), set Termux battery usage to Unrestricted, and
-expect the phantom-process killer to affect parallel `cargo` builds. Reconnect
-is automatic with exponential backoff to ~60 s; auth failure is fatal and needs
-a new token.
-
-## Doctrine gates (from Exoskeleton's rustunnel audit)
-
-1. One token per tunnel and purpose; rotate and revoke rather than sharing the
-   admin token with a phone.
-2. `--insecure` is never valid here — the VPS has a real certificate.
-3. Dashboard, metrics, PostgreSQL and the request inspector stay private.
-4. Destination services keep their own authorization; a tunnel token is not a
-   Tailscale identity and is not an Exoskeleton Grant.
-5. Do not expose DuckDB, PostgreSQL, a shell, or privileged device control
-   through this path. Publishing Termux SSH (8022) over a public variant-B
-   ingress is a remote-shell exposure decision, not a convenience.
-6. A tunnel can carry an authorized connection; it cannot make replication
-   durable, ordered, or replayable.
-
-## Open decisions
-
-- **Variant A or B.** B needs a domain and an explicit record authorizing public
-  ingress from this host.
-- **Which local service is the actual target** — `8022` (SSH) or a web/API port
-  on the phone. Nothing on the phone is currently reachable to confirm either.
-- **Token custody.** The token must come from the VPS dashboard and must not be
-  committed, pasted into a chat, or written into this repository.
-
-## Verification still required
-
-- [ ] Phone's Tailscale client reports Connected.
-- [ ] `curl vps-73b462c2.tail5f91a8.ts.net:8443/api/status` over tailnet only.
-- [ ] `ss` shows 4040/8443 on the intended interfaces, nothing on `0.0.0.0:443`.
-- [ ] A token authenticates, and a revoked token is rejected.
-- [ ] Tunnel survives phone sleep/wake, cellular↔Wi-Fi change, and a VPS
-      `systemctl restart rustunnel`.
-- [ ] Dashboard, metrics and PostgreSQL are unreachable from outside the tailnet.
+- Rustunnel source: https://github.com/joaoh82/rustunnel
+- Rustunnel documentation: https://www.rustunnel.com/docs
+- Rustunnel self-hosting guide: https://www.rustunnel.com/docs/guides/self-hosting
+- Tailscale grants reference: https://tailscale.com/docs/reference/syntax/grants
