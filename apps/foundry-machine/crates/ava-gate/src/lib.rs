@@ -1,39 +1,64 @@
-//! ava-gate: the smallest honest gate.
-//!
-//! Coverage is the only input. Below the threshold the answer is `Hold`;
-//! at or above it the answer is `Pass`. Non-finite coverage always holds.
-
 use serde::{Deserialize, Serialize};
 
-/// A coverage gate with a threshold in `0..=1`.
-#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Gate {
-    pub threshold: f64,
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum EvidenceStatus {
+    Verified,
+    Inconclusive,
+    Contradicted,
 }
 
-/// The gate's answer.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Evidence {
+    pub record_id: u64,
+    pub source_span: Option<String>,
+    pub support: f32,
+    pub status: EvidenceStatus,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Verdict {
-    Pass,
-    Hold,
+    Accepted,
+    Fallback,
+    Failed,
 }
 
-impl Gate {
-    /// Build a gate. A threshold outside `0..=1` is refused, not clamped.
-    pub fn new(threshold: f64) -> Result<Self, String> {
-        if !threshold.is_finite() || !(0.0..=1.0).contains(&threshold) {
-            return Err("threshold must be finite and within 0..=1".into());
-        }
-        Ok(Self { threshold })
-    }
+#[derive(Debug, Clone)]
+pub struct SprGate {
+    pub tau: f32,
+}
 
-    /// Review a coverage fraction. `NaN` and infinities hold.
-    pub fn review(&self, coverage: f64) -> Verdict {
-        if coverage.is_finite() && coverage >= self.threshold {
-            Verdict::Pass
+impl SprGate {
+    pub fn verdict(&self, ev: &[Evidence], weights: &[f32]) -> Verdict {
+        if ev.is_empty() || ev.len() != weights.len() {
+            return Verdict::Failed;
+        }
+        if ev.iter().any(|e| e.status == EvidenceStatus::Contradicted) {
+            return Verdict::Failed;
+        }
+        if ev.iter().any(|e| e.status == EvidenceStatus::Inconclusive) {
+            return Verdict::Fallback;
+        }
+        let wsum: f32 = weights.iter().sum();
+        if !wsum.is_finite() || wsum <= 0.0 {
+            return Verdict::Failed;
+        }
+        let mut weighted = 0.0f32;
+        let mut weakest = f32::INFINITY;
+        for (e, w) in ev.iter().zip(weights) {
+            if !e.support.is_finite() || !w.is_finite() || *w < 0.0 {
+                return Verdict::Failed;
+            }
+            let s = e.support.clamp(0.0, 1.0);
+            weighted += s * w;
+            weakest = weakest.min(s);
+        }
+        weighted /= wsum;
+        if weighted.min(weakest) < self.tau {
+            Verdict::Failed
         } else {
-            Verdict::Hold
+            Verdict::Accepted
         }
     }
 }
@@ -42,25 +67,32 @@ impl Gate {
 mod tests {
     use super::*;
 
-    #[test]
-    fn threshold_is_inclusive() {
-        let g = Gate::new(0.62).unwrap();
-        assert_eq!(g.review(0.619), Verdict::Hold);
-        assert_eq!(g.review(0.62), Verdict::Pass);
-        assert_eq!(g.review(1.0), Verdict::Pass);
+    fn e(support: f32, status: EvidenceStatus) -> Evidence {
+        Evidence {
+            record_id: 1,
+            source_span: Some("line:1".into()),
+            support,
+            status,
+        }
     }
 
     #[test]
-    fn non_finite_coverage_holds() {
-        let g = Gate::new(0.0).unwrap();
-        assert_eq!(g.review(f64::NAN), Verdict::Hold);
-        assert_eq!(g.review(f64::INFINITY), Verdict::Hold);
+    fn weak_link_caps_strong_contributor() {
+        let g = SprGate { tau: 0.8 };
+        let ev = vec![e(1.0, EvidenceStatus::Verified), e(0.2, EvidenceStatus::Verified)];
+        assert_eq!(g.verdict(&ev, &[1.0, 1.0]), Verdict::Failed);
     }
 
     #[test]
-    fn bad_thresholds_are_refused() {
-        assert!(Gate::new(-0.1).is_err());
-        assert!(Gate::new(1.1).is_err());
-        assert!(Gate::new(f64::NAN).is_err());
+    fn inconclusive_forces_fallback() {
+        let g = SprGate { tau: 0.1 };
+        let ev = vec![e(1.0, EvidenceStatus::Verified), e(1.0, EvidenceStatus::Inconclusive)];
+        assert_eq!(g.verdict(&ev, &[1.0, 1.0]), Verdict::Fallback);
+    }
+
+    #[test]
+    fn empty_fails() {
+        let g = SprGate { tau: 0.1 };
+        assert_eq!(g.verdict(&[], &[]), Verdict::Failed);
     }
 }

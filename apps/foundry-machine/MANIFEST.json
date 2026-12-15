@@ -1,5 +1,4 @@
 {
- "base_revision": "d46797ee5e7929016cfa5ff9aa98fa8179ae7911",
  "files": 53,
  "generated_at": "2026-12-15",
  "missing": [],
@@ -8,8 +7,10 @@
   "docker compose up",
   "browser render"
  ],
- "status": "reconstructed",
- "tag": "fm-v1-rc1",
+ "origin_revision": "dd713156a0cc0ed1537a0ba9641a45af1ffd20c5",
+ "revision": "9332ae4b24ec6aad01fde9bec6bc3006c64ddb6f",
+ "status": "complete",
+ "tag": "fm-v1",
  "tier": "no-docker",
- "tree_sha256": "13c1f577c3dc57c0c28030ae044589b99a2cb4a5998d97fc4960c0e2fdb23059"
+ "tree_sha256": "905af02a95464ae5f59af26b7c765c048f57f1df8c643a2f9f8c58a14aed1a5e"
 }

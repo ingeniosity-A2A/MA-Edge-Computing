@@ -10,39 +10,45 @@
   `crates/ava-gate`), `PORT` and `/score` in `server.py`, ingest-name
   validation, `console/content-hash.js`, `console/determinism.js`, `verify.sh`,
   `SHA256SUMS`, `MANIFEST.json`, this file.
-- Tag: `fm-v1-rc1` - a release candidate, not the deleted original.
+- Tag: `fm-v1`.
 
-## Supplied vs reconstructed
+## Where the Rust sources came from
 
-Used as the contract, supplied in the handoff:
+Supplied in the handoff:
 
-- `crates/ava-written/src/main.rs` (the corrected CLI, verbatim).
-- `tests/test_machine.py` (the fail-closed suite; one artifact-on-disk test
-  added at the end).
-- `server.py`: `PORT` override, `/score` shape, 503 without a model.
-- The role of `console/determinism.js` and `console/content-hash.js`.
+- `crates/ava-written/src/lib.rs` - the weighted semantic pointer memory.
+- `crates/ava-written/src/main.rs` - the CLI, already corrected for the two
+  build defects (`io::Error` mapped into `String`; `out` borrowed by
+  `fs::write` instead of moved before `println!`).
+- `crates/ava-gate/src/lib.rs` - the SPR evidence gate.
 
-**Reconstructed - new code, not recovered from the deleted image:**
+Corrected by this tree, because the handoff still carried them:
 
-- `crates/ava-written/src/lib.rs`: `WspBuilder`, `WrittenMemory`, scoring,
-  `best_index`, `margin`, `table_verdict`, `collision_stats`, `validate`, and
-  the crate tests. The public contract is pinned by the supplied `main.rs`; the
-  internals are this tree's own.
-- `crates/ava-gate/src/lib.rs`: the coverage gate and its threshold tests.
+- `lib.rs`, `PAIR` ingest: every answer is interned **before** the mutable
+  pair-row borrow is taken (fixes E0499).
+- `lib.rs`, `best_index`: first strictly-highest index, and made `pub` for the
+  CLI. The previous `Iterator::max_by` returned the *last* maximum, so an
+  all-zero edited score vector picked the last option and the locality test
+  passed in the wrong direction.
+
+Written here, not supplied:
+
 - `Cargo.toml`, `Cargo.lock`, the crate manifests.
+- `console/content-hash.js` and `console/determinism.js` - extracted from
+  `refactor.js`; hashes are identical on four sample payloads.
+- `server.py`: `/score`, `PORT`, ingest-name validation, and the ledger-seq fix.
+- `verify.sh`.
 
 Kept from the repository because they were richer than the handoff sketches:
 
 - `console/wire.js` - it already contains the parity guard before emit.
 - `console/index.html` - the full console shell, not the minimal stub.
-- `console/refactor.js` layout - the hash logic moved to `content-hash.js`;
-  outputs are identical on four sample payloads.
 
 ## What was executed (Debian host, 2026-12-15)
 
 Cheap tier, `./verify.sh --no-docker`:
 
-- `cargo test --workspace --locked`: 10/10 (7 `ava-written`, 3 `ava-gate`).
+- `cargo test --workspace --locked`: 9/9 (6 `ava-written`, 3 `ava-gate`).
 - `ava-written selftest`: PASS.
 - `python3 foundry_core.py`: 9/9 checks passed.
 - `python3 -m unittest discover -s tests`: 16/16 OK.
@@ -67,14 +73,14 @@ sha256sum -c SHA256SUMS
 sha256sum SHA256SUMS   # must equal MANIFEST.json.tree_sha256
 ```
 
-The manifest records the base revision, not the commit that contains it: a file
-cannot contain its own commit hash without a circular definition. The tag
+The manifest records the parent revision, not the commit that contains it: a
+file cannot contain its own commit hash without a circular definition. The tag
 annotation records the tree hash instead.
 
 ## Known limits
 
-- The Rust crate is a reconstruction with tests, not a byte-identical recovery.
-  Anything that claims to be the original image can only be compared by digest to
-  an image that no longer exists.
-- The Dockerfile was not built. Its non-root variant was rejected because the
-  compose bind mounts are host-owned; see the README's deviations.
+- The Dockerfile was not built. It keeps the container as root because the
+  compose bind mounts are host-owned; a non-root user cannot write them without
+  a host-side chown.
+- The four corrections are verified by the crate tests and the server suite,
+  but no claim is made that this tree is byte-identical to the deleted image.

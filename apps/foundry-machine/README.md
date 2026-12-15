@@ -70,7 +70,7 @@ crates/
   ava-written/            written memory: ingest, pack, score, prove
     src/lib.rs            WspBuilder -> WrittenMemory, scoring, best_index
     src/main.rs           CLI: selftest | build | score
-  ava-gate/               coverage gate (threshold, inclusive, NaN holds)
+  ava-gate/               SPR evidence gate (weak-link cap, fallback, fail-closed)
 server.py                 transport, ledger, gate, score, emit (stdlib only)
 foundry_core.py           parity/budget/lane invariants + self-test
 console/
@@ -110,7 +110,7 @@ Executed on this Debian host (2026-12-15) with `./verify.sh --no-docker`:
 
 - `foundry_core.py`: 9/9 parity, corruption, widening, lane, patch, collision,
   meta-clash and budget checks.
-- `cargo test --workspace --locked`: 10/10 (7 in `ava-written`, 3 in `ava-gate`).
+- `cargo test --workspace --locked`: 9/9 (6 in `ava-written`, 3 in `ava-gate`).
 - `ava-written selftest`: PASS.
 - `tests/test_machine.py`: 16/16 end-to-end HTTP tests (console module and root
   served, three traversal shapes refused, unsafe emit/ingest names refused, gate
@@ -125,9 +125,8 @@ Not executed here: `docker compose up` and a real browser. The sandbox's Docker
 daemon cannot create image layers (its vfs layer store is inconsistent), so the
 container was not started in this environment even though the app itself was run
 and tested directly on the host. The console JS is parse-checked but was not
-rendered in a browser. `crates/ava-written` is a reconstruction from the pinned
-CLI contract and the tests (the original image was deleted); see
-`PROVENANCE.md`.
+rendered in a browser. The Rust sources are the handoff's, with the confirmed
+defects corrected; see `PROVENANCE.md`.
 
 ## Deviations from the supplied sources
 
@@ -145,9 +144,15 @@ CLI contract and the tests (the original image was deleted); see
   budget recovery lost released bytes. Caught by the restart test.
 - `Dockerfile`: runs as root. The compose bind mounts are host-owned, and a
   non-root container user cannot write them without a host-side chown.
-- `crates/ava-written/src/lib.rs`: reconstructed around the supplied `main.rs`
-  contract; behaviour is pinned by the crate tests and the server suite.
-  `ava-gate` is new code with its own threshold tests.
+- `crates/ava-written/src/lib.rs`: the handoff source, with two confirmed
+  defects corrected - the `PAIR` row borrow (answers interned first) and
+  `best_index` (first strictly-highest, public for the CLI; `max_by` returned
+  the last maximum, so an all-zero vector picked the last option and inverted
+  the locality test).
+- `crates/ava-written/src/main.rs`: supplied already corrected (`io::Error`
+  mapped into `String`; `out` borrowed by `fs::write`).
+- `crates/ava-gate/src/lib.rs`: the handoff SPR gate (weak-link cap, fallback on
+  inconclusive, fail on contradiction) with its three tests.
 - Console: the existing richer `wire.js` and `index.html` were kept (the parity
   guard before emit lives in `wire.js`); `content-hash.js` and `determinism.js`
   were extracted from `refactor.js` with identical hashes on four sample
