@@ -1,0 +1,9 @@
+[package]
+name = "ava-gate"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Coverage gate: a release is earned, never assumed."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }

@@ -39,6 +39,8 @@ fi
 
 # ---- 3. python -------------------------------------------------------------
 step "python"
+# The suite runs the CLI end to end when the debug binary is on PATH.
+export PATH="$PWD/target/debug:$PATH"
 python3 foundry_core.py || fail=1
 python3 -m unittest discover -s tests -v || fail=1
 

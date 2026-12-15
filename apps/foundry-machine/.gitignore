@@ -1,0 +1,8 @@
+target/
+__pycache__/
+*.pyc
+foundry/ledger/master.jsonl
+foundry/artifacts/*
+foundry/quarantine/*
+!foundry/artifacts/.gitkeep
+!foundry/quarantine/.gitkeep

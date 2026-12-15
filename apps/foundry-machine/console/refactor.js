@@ -3,6 +3,12 @@
 // canonicalises exactly the renamed keys. A renamed key leaking into the hash
 // fails every repack; a content key excluded lets a lossy edit pass as
 // lossless. Collisions and metadata clashes are failures, not merges.
+// The proof itself lives in content-hash.js so the server, tests and console
+// can share one definition.
+import { parity } from "./content-hash.js";
+export { contentHash } from "./content-hash.js";
+export { parity };
+
 const enc = new TextEncoder();
 
 export class Refactor {
@@ -77,61 +83,4 @@ export function flatten(obj, prefix = "", out = []) {
     out.push({ path: prefix || "$", value: obj, type: obj === null ? "null" : typeof obj });
   }
   return out;
-}
-
-function normalize(v, { rename = {}, exclude = new Set(), collisions = [] } = {}) {
-  if (Array.isArray(v)) return v.map((x) => normalize(x, { rename, exclude, collisions }));
-  if (v && typeof v === "object") {
-    const out = {};
-    for (const [k, val] of Object.entries(v)) {
-      if (exclude.has(k)) continue;
-      const ck = rename[k] ?? k;
-      if (Object.prototype.hasOwnProperty.call(out, ck)) collisions.push(ck);
-      out[ck] = normalize(val, { rename, exclude, collisions });
-    }
-    return out;
-  }
-  return v;
-}
-
-function canonical(v) {
-  if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
-  if (v && typeof v === "object") {
-    return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(",")}}`;
-  }
-  return JSON.stringify(v);
-}
-
-// 64-bit FNV-1a over the canonical form: synchronous, deterministic, and
-// independent of key order. (SubtleCrypto is async and would leak into the UI.)
-function digest(s) {
-  let a = 0x811c9dc5, b = 0x01000193;
-  for (let i = 0; i < s.length; i++) {
-    const c = s.charCodeAt(i);
-    a = Math.imul(a ^ c, 16777619) >>> 0;
-    b = Math.imul(b ^ c, 2246822519) >>> 0;
-  }
-  return a.toString(16).padStart(8, "0") + b.toString(16).padStart(8, "0");
-}
-
-export function contentHash(obj, { rename = {}, exclude = [], collisions } = {}) {
-  const ex = new Set(exclude);
-  const c = collisions ?? [];
-  return digest(canonical(normalize(obj, { rename, exclude: ex, collisions: c })));
-}
-
-export function parity(original, repacked, { rename = {}, meta = [] } = {}) {
-  const collisions = [];
-  const a = contentHash(original, { rename, exclude: meta, collisions });
-  const b = contentHash(repacked, { exclude: meta });
-  const metaClash = meta.filter(
-    (k) => original && typeof original === "object" && !Array.isArray(original)
-      && Object.prototype.hasOwnProperty.call(original, k));
-  return {
-    ok: a === b && collisions.length === 0 && metaClash.length === 0,
-    original: a,
-    repacked: b,
-    collisions: [...new Set(collisions)],
-    metaClash,
-  };
 }

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """The machine's backend. Stdlib only. Serves the console, receives intelligence
 (stream or upload), refactors, gates, emits to file. Fail-closed throughout."""
-import json, os, base64, hashlib, threading, queue, time, mimetypes
+import json, os, base64, hashlib, threading, queue, time, mimetypes, subprocess
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 
 ROOT = Path(os.environ.get("FOUNDRY_ROOT", "/foundry"))
 BUDGET = int(os.environ.get("BUDGET_BYTES", 700_000_000))
 COVERAGE = float(os.environ.get("GATE_COVERAGE", 0.62))
+PORT = int(os.environ.get("PORT", "8080"))
 CONSOLE = Path(__file__).parent / "console"
 LEDGER_F = ROOT / "ledger" / "master.jsonl"
 
@@ -172,7 +173,9 @@ class H(BaseHTTPRequestHandler):
 
         # ---- INPUT: upload. Raw bytes + X-Filename. No multipart ambiguity. ----
         if p == "/ingest":
-            name = self.headers.get("X-Filename", "upload.bin")
+            name = _safe_name(self.headers.get("X-Filename", "upload.bin"))
+            if name is None:
+                return self._json(400, {"error": "name"})
             digest = sha(raw)
             e = append("ingest", time.time(), "R",
                        name=name, bytes=len(raw), sha256=digest)
@@ -204,6 +207,34 @@ class H(BaseHTTPRequestHandler):
             return self._json(200, {"released": ok, "coverage": cov,
                                     "threshold": COVERAGE, "entry": e})
 
+        # ---- SCORE: ask the written memory, if a model is mounted ----
+        if p == "/score":
+            model = os.environ.get("WRITTEN_MODEL", "")
+            if not model or not Path(model).is_file():
+                return self._json(503, {"error": "no written model"})
+            b = json.loads(raw or b"{}")
+            question = str(b.get("question", ""))
+            options = b.get("options", [])
+            if not isinstance(options, list):
+                return self._json(400, {"error": "options must be a list"})
+            exe = os.environ.get("AVA_WRITTEN_BIN", "ava-written")
+            try:
+                proc = subprocess.run(
+                    [exe, "score", "--model", model, "--question", question,
+                     "--options", ",".join(str(o) for o in options)],
+                    capture_output=True, text=True, timeout=30)
+            except FileNotFoundError:
+                return self._json(503, {"error": "ava-written not installed"})
+            except subprocess.TimeoutExpired:
+                return self._json(504, {"error": "ava-written timed out"})
+            if proc.returncode != 0:
+                return self._json(500, {"error": (proc.stderr or "score failed").strip()})
+            try:
+                out = json.loads(proc.stdout)
+            except ValueError:
+                return self._json(500, {"error": "ava-written returned non-JSON"})
+            return self._json(200, out)
+
         # ---- OUTPUT: automatic write to file. Budget + verdict gated. ----
         if p == "/emit":
             b = json.loads(raw or b"{}")
@@ -219,14 +250,14 @@ class H(BaseHTTPRequestHandler):
                 if v != "pass":
                     d = ROOT / "quarantine"; d.mkdir(parents=True, exist_ok=True)
                     (d / name).write_bytes(data)
-                    e = append("quarantine", time.time(), "gate", name=name, seq=seq, reason="verdict")
+                    e = append("quarantine", time.time(), "gate", name=name, target=seq, reason="verdict")
                     verdict(e["seq"], "quarantined", {"reason": "verdict"})
                     return self._json(200, {"ok": False, "reason": "verdict", "seq": e["seq"]})
 
                 if _used + len(data) > BUDGET:
                     d = ROOT / "quarantine"; d.mkdir(parents=True, exist_ok=True)
                     (d / name).write_bytes(data)
-                    e = append("quarantine", time.time(), "gate", name=name, seq=seq,
+                    e = append("quarantine", time.time(), "gate", name=name, target=seq,
                                reason="budget", need=_used + len(data), have=BUDGET)
                     verdict(e["seq"], "quarantined", {"reason": "budget"})
                     return self._json(200, {"ok": False, "reason": "budget", "seq": e["seq"]})
@@ -242,7 +273,7 @@ class H(BaseHTTPRequestHandler):
                 (d / (name + ".manifest.json")).write_text(json.dumps(manifest, indent=1))
                 _used += len(data)
                 e = append("emit", time.time(), lane, name=name, sha256=digest,
-                           bytes=len(data), seq=seq)
+                           bytes=len(data), target=seq)
                 verdict(e["seq"], "pass", {"manifest": manifest["artifact_id"]})
             return self._json(200, {"ok": True, "manifest": manifest,
                                     "meter": {"used": _used, "budget": BUDGET,
@@ -257,5 +288,5 @@ class H(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     boot()
     append("boot", time.time(), "transport", budget=BUDGET, coverage=COVERAGE)
-    print(f"machine on :8080 — ledger seq {_seq}, {_used}/{BUDGET} bytes")
-    ThreadingHTTPServer(("0.0.0.0", 8080), H).serve_forever()
+    print(f"machine on :{PORT} — ledger seq {_seq}, {_used}/{BUDGET} bytes")
+    ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
