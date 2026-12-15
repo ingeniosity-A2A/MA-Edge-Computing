@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware audio player</title>
+<link rel="stylesheet" href="./style.css">
+<script src="./lucide.min.js"></script>
+</head>
+<body>
+
+  <main class="scene">
+    <div class="fit" id="fit">
+      <div class="stage" id="stage">
+        <div class="player" id="player">
+          <div class="top">
+            <section class="lcd spec" aria-label="Spectrum analyzer">
+              <div class="modes" id="modes">
+                <button data-m="O" aria-label="Oscilloscope">O</button>
+                <button data-m="A" aria-label="Area">A</button>
+                <button data-m="D" aria-label="Dots">D</button>
+                <button data-m="I" class="on" aria-label="Bars">I</button>
+                <button data-m="V" aria-label="Mirror">V</button>
+              </div>
+              <div class="head">
+                <div class="state" id="state" data-s="stop">
+                  <i data-lucide="play" class="i-play"></i><i data-lucide="pause" class="i-pause"></i><i data-lucide="square" class="i-stop"></i>
+                </div>
+                <div class="time" id="time" title="Click to switch elapsed / remaining"><span>0</span><span>0</span><span class="c">:</span><span>0</span><span>0</span></div>
+              </div>
+              <canvas id="cv" width="900" height="200"></canvas>
+            </section>
+            <section class="lcd info" aria-live="polite">
+              <div class="row">
+                <div class="tx">
+                  <div class="title" id="title">No track loaded</div>
+                  <div class="artist" id="artist">Drop audio files here or press Load</div>
+                </div>
+                <div class="dur" id="dur">[0:00]</div>
+              </div>
+              <div class="row meta">
+                <span id="year">&nbsp;</span>
+                <span id="rate">0 kbps / 0 kHz</span>
+                <div class="chan"><span id="st" class="on">Stereo</span><span id="mo">Mono</span></div>
+              </div>
+            </section>
+            <div class="strip" style="margin-top:0">
+              <div class="pod vol">
+                <div class="sl" id="vol" style="--v:.8">
+                  <div class="fill"></div>
+                  <div class="knob">
+                    <div class="grip"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="pod bal"><b>L</b>
+                <div class="sl" id="bal" style="--kw:56px">
+                  <div class="knob">
+                    <div class="grip"></div>
+                  </div>
+                </div><b>R</b>
+              </div>
+              <button class="btn pill" id="eq" style="width:92px">EQ</button>
+              <button class="btn pill" id="plb" style="width:92px">PL</button>
+            </div>
+          </div>
+          <div class="seekbar">
+            <div class="sl seek" id="seek">
+              <div class="fill"></div>
+              <div class="knob">
+                <div class="grip"></div>
+              </div>
+            </div>
+          </div>
+          <div class="deck">
+            <button class="btn side l" id="load"><i data-lucide="folder-open"></i>Load</button>
+            <div class="tr">
+              <button class="btn" id="prev" aria-label="Previous"><i data-lucide="skip-back"></i></button>
+              <button class="btn" id="play" aria-label="Play"><i data-lucide="play"></i></button>
+              <button class="btn" id="pause" aria-label="Pause"><i data-lucide="pause"></i></button>
+              <button class="btn" id="stop" aria-label="Stop"><i data-lucide="square"></i></button>
+              <button class="btn" id="next" aria-label="Next"><i data-lucide="skip-forward"></i></button>
+            </div>
+            <button class="btn side r" id="rep" aria-pressed="false"><i data-lucide="repeat"></i>Repeat</button>
+          </div>
+        </div>
+        <section class="lcd pl" id="pl" aria-label="Playlist"></section>
+      </div>
+    </div>
+    <input type="file" id="file" accept="audio/*,.mp3" multiple hidden>
+  </main>
+  
+
+<script src="./script.js"></script>
+</body>
+</html>

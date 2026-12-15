@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HALCYON spectral line</title>
+<link rel="stylesheet" href="./style.css">
+
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <span class="mark">HALCYON</span>
+    <span class="where">Line 3, station B, 316L stainless</span>
+    <span class="armed"><i></i><span id="armed">Laser armed</span></span>
+    <span class="spacer"></span>
+    <span class="clock" id="clock">--:--:--</span>
+    <button class="pause" id="pause" type="button" aria-pressed="false">Pause line</button>
+  </header>
+
+  <main class="main">
+    <section class="reading" aria-label="Current reading">
+      <div class="verdict-row">
+        <span class="part" id="part">A-00000</span>
+        <span class="verdict pass" id="verdict" aria-live="polite">Pass</span>
+        <span class="meta" id="meta">Inspected --:--:--</span>
+        <span class="replay" id="replay">Replaying an earlier part <button type="button" id="live">Back to live</button></span>
+      </div>
+      <div class="plot" id="plot">
+        <canvas id="spec" role="img" aria-label="Emission spectrum of the current part, 240 to 540 nanometres"></canvas>
+        <div class="readout" id="readout" aria-hidden="true"></div>
+      </div>
+      <div class="barcode"><canvas id="bars" aria-hidden="true"></canvas></div>
+    </section>
+
+    <aside class="side">
+      <div>
+        <h2>Composition <span>against 316L spec</span></h2>
+        <ul class="tiles" id="tiles"></ul>
+      </div>
+      <div>
+        <h2>Laser <span>Nd:YAG, 1064 nm</span></h2>
+        <ul class="laser" id="laser"></ul>
+      </div>
+      <div class="totals"><span>Parts today <b id="t-parts">0</b></span><span>Per minute <b id="t-ppm">0</b></span><span>Pass rate <b id="t-pass">0</b></span></div>
+    </aside>
+  </main>
+
+  <section class="line" id="line" aria-label="Production line. Select an inspected part to replay its reading.">
+    <canvas id="belt" aria-hidden="true"></canvas>
+    <div class="line-head">
+      <h2>Inspected</h2>
+      <h2>Next up</h2>
+    </div>
+    <div class="hits" id="hits"></div>
+    <div class="tip" id="tip"></div>
+  </section>
+</div>
+<script src="./script.js"></script>
+</body>
+</html>

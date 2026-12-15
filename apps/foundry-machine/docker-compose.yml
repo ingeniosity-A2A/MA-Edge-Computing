@@ -1,0 +1,14 @@
+services:
+  machine:
+    build: .
+    ports: ["8080:8080"]
+    volumes:
+      - ./foundry/inbox:/foundry/inbox:ro
+      - ./foundry/artifacts:/foundry/artifacts
+      - ./foundry/quarantine:/foundry/quarantine
+      - ./foundry/ledger:/foundry/ledger
+    environment:
+      BUDGET_BYTES: "700000000"
+      GATE_COVERAGE: "0.62"
+    mem_limit: 12g
+    restart: unless-stopped

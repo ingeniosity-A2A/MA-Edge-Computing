@@ -1,0 +1,623 @@
+/* ==========================================================================
+       1. DEMO STAGE & DESIGN TOKENS
+       ========================================================================== */
+:root {
+  --bg-stage: #111316;
+  --bg-panel: #181b20;
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --text-primary: #eceff4;
+  --text-secondary: #8a94a6;
+  --accent-amber: #d97706;
+  --accent-amber-glow: rgba(245, 158, 11, 0.35);
+
+  /* Sight-Glass Component Tokens */
+  --casing-dark: #1d2026;
+  --casing-light: #2b303a;
+  --steel-base: #7c8490;
+  --steel-highlight: #d4dae3;
+  --steel-shadow: #383e47;
+  --glass-tint: rgba(16, 22, 28, 0.72);
+  --oil-obsidian: #0d0905;
+  --oil-crude-deep: #241304;
+  --oil-amber-mid: #6e3507;
+  --oil-amber-edge: #d97706;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg-stage);
+  background-image: radial-gradient(
+      circle at 50% 0%,
+      rgba(217, 119, 6, 0.06) 0%,
+      transparent 55%
+    ),
+    linear-gradient(180deg, #13161a 0%, #0d0f12 100%);
+  color: var(--text-primary);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+       2. MINIMAL DEMO PLAYER CONTAINER (DROP-IN HOST)
+       ========================================================================== */
+.player-deck {
+  width: 100%;
+  max-width: 780px;
+  background: linear-gradient(180deg, #1b1f25 0%, #14171c 100%);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 1.75rem 2rem;
+  box-shadow: 0 28px 60px -15px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.player-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.track-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.track-spec-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.status-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #4b5563;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.status-led.is-active {
+  background-color: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b, 0 0 2px #fff;
+}
+
+.track-title {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.transport-row {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.btn-transport {
+  appearance: none;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, #2b303a 0%, #1c2026 100%);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.btn-transport:hover {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: linear-gradient(180deg, #323844 0%, #20242c 100%);
+}
+
+.btn-transport:active {
+  transform: translateY(1px);
+}
+
+.btn-transport svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.time-readout {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.time-readout .current {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+       3. STANDALONE OIL SIGHT-GLASS PROGRESS BAR COMPONENT
+       (Self-contained CSS — easily extractable with .oil-sight-gauge)
+       ========================================================================== */
+.oil-sight-gauge {
+  --gauge-height: 36px;
+  --flange-width: 24px;
+  --progress: 0; /* 0 to 100 */
+  position: relative;
+  width: 100%;
+  height: var(--gauge-height);
+  display: flex;
+  align-items: stretch;
+  user-select: none;
+  touch-action: none;
+  cursor: pointer;
+  border-radius: 6px;
+  /* Outer anodized dark-slate/charcoal manifold housing */
+  background: linear-gradient(180deg, #272c35 0%, #1a1d23 48%, #13161b 100%);
+  padding: 3px;
+  box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.07), inset 0 1px 1px rgba(255, 255, 255, 0.08),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.oil-sight-gauge:focus-visible {
+  outline: 2px solid rgba(245, 158, 11, 0.65);
+  outline-offset: 3px;
+}
+
+/* --- Machined Brushed-Steel End Flanges --- */
+.sight-flange {
+  position: relative;
+  width: var(--flange-width);
+  flex-shrink: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  /* Vertical brushed steel grain + cylindrical metallic sheen */
+  background: repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 2px
+    ),
+    linear-gradient(
+      180deg,
+      #58606b 0%,
+      #9ca5b2 22%,
+      #c4ccd6 34%,
+      #6d7582 55%,
+      #424852 85%,
+      #2c3038 100%
+    );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65);
+}
+
+.sight-flange--left {
+  border-radius: 4px 1px 1px 4px;
+  border-right: 1px solid #16191e;
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset -1px 0 0 rgba(255, 255, 255, 0.18);
+}
+
+.sight-flange--right {
+  border-radius: 1px 4px 4px 1px;
+  border-left: 1px solid #16191e;
+  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 1px 0 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Ultra-clean geometric hex/socket bolts */
+.flange-bolt {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 35%,
+    #d6dde6 0%,
+    #525964 65%,
+    #24282e 100%
+  );
+  box-shadow: 0 1px 1px rgba(255, 255, 255, 0.35),
+    inset 0 0.5px 1px rgba(0, 0, 0, 0.85);
+  position: relative;
+}
+
+/* Geometric inner hex recess */
+.flange-bolt::after {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  border-radius: 1px;
+  background: #23272e;
+}
+
+/* --- Recessed Borosilicate Glass Sight-Tube --- */
+.sight-tube {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    #090c10 0%,
+    #12171e 35%,
+    #161c24 68%,
+    #0b0e13 100%
+  );
+  box-shadow: inset 0 4px 7px rgba(0, 0, 0, 0.9),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.85),
+    inset 6px 0 8px -4px rgba(0, 0, 0, 0.8),
+    inset -6px 0 8px -4px rgba(0, 0, 0, 0.8);
+}
+
+/* Subtle interior glass wall thickness refraction lines */
+.sight-tube::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.08) 14%,
+    rgba(255, 255, 255, 0) 28%,
+    rgba(255, 255, 255, 0) 78%,
+    rgba(180, 210, 235, 0.07) 92%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+}
+
+/* Crisp top-edge borosilicate specular reflection bar */
+.glass-specular {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  z-index: 4;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.34) 15%,
+    rgba(255, 255, 255, 0.28) 85%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  filter: blur(0.2px);
+}
+
+/* --- Viscous Crude Oil Column --- */
+.oil-column {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  left: 0;
+  width: calc(var(--progress) * 1%);
+  z-index: 1;
+  overflow: hidden;
+  /* Rich obsidian-to-amber translucent crude oil gradient */
+  background: linear-gradient(
+    180deg,
+    #160b03 0%,
+    #3a1b04 22%,
+    #783907 52%,
+    #4a2104 80%,
+    #120802 100%
+  );
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.75),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.85), 2px 0 10px rgba(217, 119, 6, 0.28);
+  will-change: width;
+}
+
+/* Warm amber backlit core glow through the crude oil */
+.oil-column::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 5, 2, 0.72) 0%,
+    rgba(120, 53, 15, 0.22) 65%,
+    rgba(245, 158, 11, 0.42) 96%,
+    rgba(253, 224, 71, 0.55) 100%
+  );
+  pointer-events: none;
+}
+
+/* --- Viscous Meniscus Shimmer at Leading Edge --- */
+.oil-meniscus {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 14px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 90% 55% at 100% 50%,
+    rgba(253, 186, 116, 0.85) 0%,
+    rgba(217, 119, 6, 0.45) 45%,
+    transparent 100%
+  );
+  border-right: 1.5px solid rgba(254, 215, 170, 0.78);
+  border-radius: 0 50% 50% 0 / 0 38% 38% 0;
+  transform-origin: right center;
+  animation: meniscusShimmer 2.8s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.oil-sight-gauge.is-playing .oil-meniscus {
+  animation-play-state: running;
+}
+
+@keyframes meniscusShimmer {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scaleX(0.92) scaleY(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1.18) scaleY(1.02);
+  }
+}
+
+/* --- Rising Micro-Bubbles Layer --- */
+.oil-bubbles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.oil-bubble {
+  position: absolute;
+  bottom: -5px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 35%,
+    rgba(254, 243, 199, 0.9) 0%,
+    rgba(245, 158, 11, 0.55) 55%,
+    rgba(180, 83, 9, 0.15) 100%
+  );
+  box-shadow: 0 0 3px rgba(251, 191, 36, 0.35);
+  opacity: 0;
+  animation-name: riseMicroBubble;
+  animation-timing-function: cubic-bezier(0.35, 0.05, 0.65, 0.95);
+  animation-iteration-count: infinite;
+  animation-play-state: paused;
+}
+
+.oil-sight-gauge.is-playing .oil-bubble {
+  animation-play-state: running;
+}
+
+@keyframes riseMicroBubble {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.75);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.75;
+  }
+  75% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 3px), -29px, 0) scale(1.05);
+    opacity: 0;
+  }
+}
+
+/* --- Laser-Etched Calibration Tick Marks --- */
+.sight-ticks {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 6px;
+}
+
+.sight-tick {
+  width: 1px;
+  background: rgba(226, 232, 240, 0.22);
+  box-shadow: 0.5px 0 0 rgba(0, 0, 0, 0.6);
+}
+
+.sight-tick--minor {
+  height: 5px;
+  opacity: 0.55;
+}
+
+.sight-tick--mid {
+  height: 8px;
+  background: rgba(226, 232, 240, 0.34);
+}
+
+.sight-tick--major {
+  height: 11px;
+  background: rgba(248, 250, 252, 0.48);
+}
+
+/* --- Sleek Metallic PIG (Pipeline Inspection Gauge) Scrubber Ring --- */
+.pig-scrubber {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: calc(
+    var(--flange-width) + 3px + (100% - (var(--flange-width) * 2) - 6px) *
+      (var(--progress) / 100)
+  );
+  transform: translateX(-50%);
+  width: 12px;
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: left;
+}
+
+/* Outer machined steel sealing collar */
+.pig-collar {
+  width: 10px;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(
+    180deg,
+    #68707d 0%,
+    #e2e8f0 24%,
+    #949eab 48%,
+    #474e59 82%,
+    #2b3038 100%
+  );
+  border: 1px solid #14171c;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Central high-visibility amber viton seal / laser index line */
+.pig-collar::after {
+  content: "";
+  width: 2px;
+  height: 68%;
+  border-radius: 1px;
+  background: #f59e0b;
+  box-shadow: 0 0 5px rgba(245, 158, 11, 0.9);
+}
+
+.oil-sight-gauge:hover .pig-collar,
+.oil-sight-gauge.is-dragging .pig-collar {
+  transform: scaleX(1.14) scaleY(1.04);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.9), 0 0 8px rgba(245, 158, 11, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* --- High-Contrast Floating Timestamp Tooltip --- */
+.pig-tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: #0d0f13;
+  color: #f8fafc;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.pig-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 4px;
+  border-style: solid;
+  border-color: rgba(245, 158, 11, 0.65) transparent transparent transparent;
+}
+
+.oil-sight-gauge:hover .pig-tooltip,
+.oil-sight-gauge.is-dragging .pig-tooltip,
+.oil-sight-gauge:focus-visible .pig-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+       4. SUBTLE API / HOOK REFERENCE FOOTER (FOR DEVELOPER TESTING)
+       ========================================================================== */
+.api-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.api-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.api-pill {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+}
+
+@media (max-width: 540px) {
+  .player-deck {
+    padding: 1.25rem;
+  }
+  .transport-row {
+    gap: 0.75rem;
+  }
+  .oil-sight-gauge {
+    --gauge-height: 34px;
+    --flange-width: 20px;
+  }
+}

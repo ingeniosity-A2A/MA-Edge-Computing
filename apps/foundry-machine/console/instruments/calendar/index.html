@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORBITAL chrono</title>
+<link rel="stylesheet" href="./style.css">
+<script src="./three.min.js"></script>
+</head>
+<body>
+
+  <div id="webgl-container"></div>
+  <div id="hover-tooltip"></div>
+
+  <div class="hud" id="hud">
+    <div class="top-bar">
+      <div class="brand-pill">
+        <span class="pulse-dot"></span>
+        <span>ORBITAL CHRONO // 2026</span>
+      </div>
+
+      <div class="month-strip" id="month-strip"></div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-today" title="Jump to Today (Nov 19)">TODAY</button>
+        <button class="icon-btn" id="btn-optics" title="Toggle Macro Optics & Shader Controls">OPTICS</button>
+        <button class="icon-btn" id="btn-zen" title="Toggle Clean Poster View">ZEN</button>
+        
+      </div>
+    </div>
+
+    <div class="workspace-row">
+      <!-- Optics / Shader Parameter Panel -->
+      <div class="optics-panel hud-panel" id="optics-panel">
+        <div class="panel-title">
+          <span>MACRO LENS &amp; SHADER</span>
+          <button class="filter-pill" id="btn-reset-optics" style="font-size:10px;padding:2px 7px;">Reset</button>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label"><span>Tilt Angle</span><span id="val-tilt">54°</span></div>
+          <input type="range" id="ctrl-tilt" min="15" max="72" value="54" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label"><span>Macro Bokeh Blur</span><span id="val-blur">1.15</span></div>
+          <input type="range" id="ctrl-blur" min="0" max="250" value="115" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label"><span>Focal Band Y</span><span id="val-focus">0.50</span></div>
+          <input type="range" id="ctrl-focus" min="20" max="80" value="50" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label"><span>Starfield Shimmer</span><span id="val-shimmer">1.00</span></div>
+          <input type="range" id="ctrl-shimmer" min="0" max="200" value="100" />
+        </div>
+
+        <div class="toggle-row">
+          <span>Slow Orbital Drift</span>
+          <button class="switch" id="ctrl-drift" aria-label="Toggle Orbital Drift"></button>
+        </div>
+      </div>
+
+      <!-- Functional Calendar & To-Do List Drawer -->
+      <div class="todo-panel hud-panel">
+        <div class="todo-header">
+          <div>
+            <div class="date-kicker" id="selected-cw">CW47 · DAY 323</div>
+            <div class="date-heading" id="selected-date-label">Thu, Nov 19</div>
+          </div>
+          <div class="day-nav">
+            <button class="nav-arrow" id="btn-prev-day" title="Previous Day">&#8593;</button>
+            <button class="nav-arrow" id="btn-next-day" title="Next Day">&#8595;</button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-pills">
+            <button class="filter-pill active" data-filter="all">All</button>
+            <button class="filter-pill" data-filter="pending">Active</button>
+            <button class="filter-pill" data-filter="done">Done</button>
+          </div>
+          <div class="task-count" id="task-count">0 items</div>
+        </div>
+
+        <div class="task-list" id="task-list"></div>
+
+        <form class="add-form" id="add-form">
+          <div class="input-row">
+            <input type="text" class="text-input" id="task-input" placeholder="Add orbital task or event..." maxlength="64" required />
+            <input type="text" class="time-input" id="time-input" placeholder="14:00" maxlength="10" />
+          </div>
+          <div class="form-bottom">
+            <div class="cat-selector" id="cat-selector">
+              <button type="button" class="cat-chip selected" data-cat="milestone">
+                <span class="cat-dot" style="background:var(--rose)"></span>Milestone
+              </button>
+              <button type="button" class="cat-chip" data-cat="event">
+                <span class="cat-dot" style="background:var(--amber)"></span>Event
+              </button>
+              <button type="button" class="cat-chip" data-cat="task">
+                <span class="cat-dot" style="background:var(--ice)"></span>Task
+              </button>
+            </div>
+            <button type="submit" class="add-btn">+ ADD</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="bottom-hint">
+      <span id="focal-readout">FOCAL BAND: NOV 19 · SCROLL OR DRAG DIAL TO ORBIT</span>
+      <span id="total-summary">0 ACTIVE ORBITAL NODES</span>
+    </div>
+  </div>
+
+  
+
+<script src="./script.js"></script>
+</body>
+</html>

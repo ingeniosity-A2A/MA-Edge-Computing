@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MA Edge Machine</title>
+  <link rel="stylesheet" href="./console.css">
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark">◇</span>
+      <div>
+        <h1>MA EDGE MACHINE</h1>
+        <p>quarantine gate · lane R · append-only ledger</p>
+      </div>
+    </div>
+    <span id="conn" class="pill">connecting</span>
+  </header>
+
+  <main class="console">
+    <section class="panel intake">
+      <h2><span>01</span> Intake</h2>
+      <div id="player" class="dropzone">
+        <div>
+          <strong>DROP INTELLIGENCE</strong>
+          <span>JSON · JSONL · TXT · LOG</span>
+          <label class="pick">browse<input id="file" type="file" multiple accept=".json,.jsonl,.txt,.md,.log,.csv"></label>
+        </div>
+      </div>
+
+      <div class="transport-deck">
+        <button id="transportPlay" class="transport-play" type="button" aria-label="Play / pause">▶</button>
+        <div id="oilSightGauge" class="oil-host" aria-label="Machine transport"></div>
+        <label class="audio-pick">audio<input id="audioFile" type="file" accept="audio/*"></label>
+      </div>
+      <audio id="machineAudio" loop preload="metadata"></audio>
+    </section>
+
+    <section class="panel gate">
+      <h2><span>02</span> Quarantine Gate</h2>
+      <div class="stage">
+        <pre id="artifactText" class="artifact">awaiting intelligence…
+
+  drop a payload to the left; it will be repacked in lane R,
+  then held here until you have reviewed it.</pre>
+        <canvas id="gateCanvas" width="720" height="360" aria-label="Scratch to review"></canvas>
+      </div>
+      <div class="coverage-row">
+        <div class="bar"><i id="coverageFill"></i></div>
+        <span id="coverage" class="mono">0%</span>
+        <span class="mono dim">release ≥ 62%</span>
+      </div>
+      <p id="gateHint" class="hint">The plate is opaque until you scratch it. Coverage is review, not intent.</p>
+    </section>
+
+    <section class="panel output">
+      <h2><span>03</span> Output</h2>
+      <div class="meter-head">
+        <span>BUDGET</span>
+        <div id="meter" class="meter"></div>
+        <span id="meterLabel" class="mono">0 B / 700 MB</span>
+      </div>
+      <div id="tiles" class="tiles"></div>
+      <div id="positions" class="positions mono"></div>
+      <div id="folder" class="folder mono">no artifact emitted yet</div>
+    </section>
+
+    <section class="panel ledger">
+      <h2><span>04</span> Ledger</h2>
+      <pre id="logView" class="log"></pre>
+    </section>
+
+    <section class="panel instruments">
+      <h2><span>05</span> Instruments</h2>
+      <div class="instrument-grid">
+        <figure class="instrument tall">
+          <figcaption><span>Substrate · snowflake</span><span>sim.step</span></figcaption>
+          <iframe src="/instruments/snowflake/index.html" title="Snowflake substrate" loading="lazy"></iframe>
+        </figure>
+        <figure class="instrument">
+          <figcaption><span>Spatial hash</span><span>cell stencil</span></figcaption>
+          <iframe src="/instruments/spatial-hash/index.html" title="Spatial hash particles" loading="lazy"></iframe>
+        </figure>
+        <figure class="instrument tall">
+          <figcaption><span>HALCYON · spectral line</span><span>inspect → verdict</span></figcaption>
+          <iframe src="/instruments/spectral-line/index.html" title="Spectral line inspection dashboard" loading="lazy"></iframe>
+        </figure>
+        <figure class="instrument tall">
+          <figcaption><span>Hardware player · waveform</span><span>ingest</span></figcaption>
+          <iframe src="/instruments/audio-player/index.html" title="Audio player with waveform" loading="lazy"></iframe>
+        </figure>
+        <figure class="instrument tall">
+          <figcaption><span>ORBITAL · chrono</span><span>master timeline</span></figcaption>
+          <iframe src="/instruments/calendar/index.html" title="Orbital calendar" loading="lazy"></iframe>
+        </figure>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+import { createIndustrialAmbientAudioURL } from "./audio.js";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtValue = (v) => (typeof v === "string" ? JSON.stringify(v) : String(v));
+const fmtBytes = (n) => {
+  n = Number(n) || 0;
+  if (n >= 1e9) return `${(n / 1e9).toFixed(2)} GB`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1)} MB`;
+  if (n >= 1e3) return `${(n / 1e3).toFixed(1)} kB`;
+  return `${n} B`;
+};
+
+// The gate's rubric: lane R only, and a repack must carry a parity proof.
+window.__rubric = { lanes: ["R"], requireParity: true };
+
+// ---- audible clock: synthesized turbine loop, replaceable by upload ----
+const audio = $("machineAudio");
+window.audio = audio;
+audio.src = createIndustrialAmbientAudioURL(30);
+$("audioFile").addEventListener("change", (e) => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  audio.src = URL.createObjectURL(f);
+  e.target.value = "";
+});
+
+// ---- the console's eyes ----
+window.setConn = (s) => {
+  const el = $("conn");
+  el.textContent = s;
+  el.classList.toggle("live", s === "live");
+};
+
+window.renderLogLine = (raw, entry = {}) => {
+  const log = $("logView");
+  const line = document.createElement("div");
+  const v = entry.severity === "fail" ? "fail" : (entry.verdict ?? "pending");
+  line.className = `log-line v-${v}`;
+  if (entry.t != null) line.dataset.t = entry.t;
+  line.innerHTML =
+    `<span class="log-seq">${esc(entry.seq ?? "·")}</span>` +
+    `<span class="log-lane">${esc(entry.lane ?? "?")}</span>` +
+    `<span class="log-op">${esc(entry.op ?? "")}</span>` +
+    `<span class="log-raw">${esc(raw == null ? "" : raw)}</span>` +
+    `<span class="log-v">${esc(v)}</span>`;
+  log.appendChild(line);
+  while (log.children.length > 400) log.removeChild(log.firstChild);
+  log.scrollTop = log.scrollHeight;
+  window.setConn("live");
+};
+
+window.renderCoverage = (c) => {
+  const pct = Math.round(Math.max(0, Math.min(1, c)) * 100);
+  $("coverage").textContent = `${pct}%`;
+  $("coverageFill").style.width = `${pct}%`;
+  const released = c >= 0.62;
+  $("gateCanvas").classList.toggle("released", released);
+  if (released) $("gateHint").textContent = "threshold crossed · releasing the artifact through the gate";
+};
+
+window.renderTiles = (rows = []) => {
+  $("tiles").innerHTML = rows.slice(0, 120).map((r) =>
+    `<span class="tile t-${esc(r.type)}" title="${esc(r.path)}"><b>${esc(r.path)}</b><i>${esc(fmtValue(r.value))}</i></span>`
+  ).join("");
+};
+
+window.renderPositions = (source, repacked) => {
+  const a = String(source ?? "").split("\n").length;
+  const b = String(repacked ?? "").split("\n").length;
+  $("positions").innerHTML =
+    `<span>source &nbsp; ${a} lines · ${fmtBytes(String(source ?? "").length)}</span>` +
+    `<span>repacked ${b} lines · ${fmtBytes(String(repacked ?? "").length)}</span>`;
+  $("artifactText").textContent = String(repacked ?? "");
+  $("gateHint").textContent = "The plate is opaque until you scratch it. Coverage is review, not intent.";
+};
+
+window.renderMeter = (meter) => {
+  if (!meter) return;
+  const segs = [];
+  for (let i = 0; i < meter.segments; i++) segs.push(`<i class="${i < meter.filled ? "on" : ""}"></i>`);
+  $("meter").innerHTML = segs.join("");
+  $("meterLabel").textContent =
+    `${fmtBytes(meter.used)} / ${fmtBytes(meter.budget)} · ${(meter.ratio * 100).toFixed(1)}%`;
+};
+
+window.renderFolder = (meter, manifest) => {
+  window.renderMeter(meter);
+  if (!manifest) return;
+  $("folder").innerHTML =
+    `<span class="ok">written ${esc(manifest.name)}</span>` +
+    `<span>id ${esc(manifest.artifact_id)} · ${fmtBytes(manifest.bytes)}</span>` +
+    `<span>sha256 ${esc(String(manifest.sha256).slice(0, 24))}…</span>`;
+};
+
+window.renderHold = (out = {}) => {
+  const why = out.reason ?? "held";
+  const cls = why === "parity" ? "bad" : "held";
+  const detail = why === "budget" ? ` · need ${fmtBytes(out.need)} have ${fmtBytes(out.have)}`
+    : why === "parity" ? " · repack failed its content proof"
+    : why === "name" ? " · artifact name is not a leaf"
+    : " · verdict was not pass";
+  $("folder").innerHTML = `<span class="${cls}">quarantined · ${esc(why)}</span><span>${esc(detail)}</span>`;
+};
+
+// The dial: transport time selects the nearest ledger line.
+window.__dial = {
+  seekToTime(t) {
+    const lines = [...document.querySelectorAll(".log-line[data-t]")];
+    if (!lines.length) return;
+    let best = null, bestD = Infinity;
+    for (const l of lines) {
+      const d = Math.abs(Number(l.dataset.t) - t);
+      if (d < bestD) { bestD = d; best = l; }
+    }
+    lines.forEach((l) => l.classList.remove("hot"));
+    best?.classList.add("hot");
+    best?.scrollIntoView({ block: "nearest" });
+  }
+};
+
+// The oil gauge's stylesheet and markup are served as files, injected into a
+// shadow root so the component's global CSS cannot repaint the console.
+window.__oil = await (async () => {
+  const get = (u) => fetch(u).then((r) => (r.ok ? r.text() : "")).catch(() => "");
+  const [css, markup] = await Promise.all([get("./oil.css"), get("./oil-gauge.html")]);
+  return { css, markup };
+})();
+
+await import("./wire.js");
+</script>
+</body>
+</html>

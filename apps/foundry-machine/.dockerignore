@@ -1,0 +1,5 @@
+.git
+foundry/
+__pycache__/
+*.pyc
+.openclaw/

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snowflake Growing Under a Microscope</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<style data-repo-only>#lab-back:target{display:none}</style>
+
+<main class="bench">
+  <header class="intro">
+    <h1>Snowflake Growing Under a Microscope</h1>
+    <p>A snow crystal grows from water vapor, and its shape depends on the temperature and humidity around it. Drag the dot across the chart while it grows. Every change you make stays in the crystal, the way a real snowflake records its fall through the cloud.</p>
+  </header>
+
+  <div class="scope">
+    <figure class="eyepiece">
+      <canvas width="901" height="901" role="img" aria-label="A snow crystal growing on a microscope slide"></canvas>
+      <div class="fog" aria-hidden="true"></div>
+      <div class="scale" aria-hidden="true"><i></i><span>1 mm</span></div>
+      <p class="hint" aria-hidden="true"><span class="mouse">Scroll to zoom</span><span class="touch">Pinch to zoom</span></p>
+    </figure>
+    <div class="zoom">
+      <b style="--a: -120deg">1×</b><b style="--a: -40deg">2×</b><b style="--a: 40deg">3×</b><b style="--a: 120deg">4×</b>
+      <div class="dial" role="slider" tabindex="0" aria-label="Zoom" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-valuetext="1×"></div>
+      <span>Zoom</span>
+    </div>
+  </div>
+
+  <section class="chamber" aria-label="Growth conditions">
+    <dl class="readout">
+      <div><dt>Temperature</dt><dd data-out="temp">−15.0 °C</dd></div>
+      <div><dt>Extra vapor</dt><dd data-out="vapor">0.20 g/m³</dd></div>
+      <div><dt>Size</dt><dd data-out="size">0.0 mm</dd></div>
+    </dl>
+    <svg class="chart" viewBox="0 0 360 236" tabindex="0" role="group" aria-label="Snow crystal growth chart. Use the arrow keys to change temperature and humidity."></svg>
+    <p class="caption"><span class="caption-live" aria-live="polite"></span></p>
+    <div class="buttons">
+      <button type="button" data-action="breathe">Hold to breathe on it</button>
+      <button type="button" data-action="drift" aria-pressed="true">Drift on its own</button>
+      <button type="button" data-action="new">New crystal</button>
+    </div>
+  </section>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
