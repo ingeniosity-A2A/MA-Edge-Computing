@@ -19,17 +19,22 @@
     <span id="conn" class="pill">connecting</span>
   </header>
 
-  <main class="console">
-    <section class="panel intake">
-      <h2><span>01</span> Intake</h2>
-      <div id="player" class="dropzone">
-        <div>
-          <strong>DROP INTELLIGENCE</strong>
-          <span>JSON · JSONL · TXT · LOG</span>
-          <label class="pick">browse<input id="file" type="file" multiple accept=".json,.jsonl,.txt,.md,.log,.csv"></label>
-        </div>
+  <main class="console dual">
+    <!-- LEFT VIEWPORT: mode-selected component -->
+    <section class="viewport spec">
+      <div class="viewport-head">
+        <span>SPEC</span>
+        <select id="modeSelect" class="mode-select">
+          <option value="snowflake">snowflake</option>
+          <option value="spatial-hash">spatial-hash</option>
+          <option value="spectral-line">spectrum</option>
+          <option value="audio-player">waveform</option>
+          <option value="calendar">chrono</option>
+        </select>
       </div>
-
+      <div id="specHost" class="spec-host">
+        <iframe id="specFrame" src="/instruments/snowflake/index.html" title="Mode component" loading="lazy"></iframe>
+      </div>
       <div class="transport-deck">
         <button id="transportPlay" class="transport-play" type="button" aria-label="Play / pause">▶</button>
         <div id="oilSightGauge" class="oil-host" aria-label="Machine transport"></div>
@@ -38,63 +43,53 @@
       <audio id="machineAudio" loop preload="metadata"></audio>
     </section>
 
-    <section class="panel gate">
-      <h2><span>02</span> Quarantine Gate</h2>
-      <div class="stage">
-        <pre id="artifactText" class="artifact">awaiting intelligence…
+    <!-- RIGHT VIEWPORT: ledger + code diff + folder meter -->
+    <section class="viewport info">
+      <div class="viewport-head"><span>INFO</span></div>
 
-  drop a payload to the left; it will be repacked in lane R,
+      <div class="pl">
+        <div class="panel gate">
+          <h2><span>GATE</span> Quarantine</h2>
+          <div class="stage">
+            <pre id="artifactText" class="artifact">awaiting intelligence…
+
+  drop a payload; it will be repacked in lane R,
   then held here until you have reviewed it.</pre>
-        <canvas id="gateCanvas" width="720" height="360" aria-label="Scratch to review"></canvas>
-      </div>
-      <div class="coverage-row">
-        <div class="bar"><i id="coverageFill"></i></div>
-        <span id="coverage" class="mono">0%</span>
-        <span class="mono dim">release ≥ 62%</span>
-      </div>
-      <p id="gateHint" class="hint">The plate is opaque until you scratch it. Coverage is review, not intent.</p>
-    </section>
+            <canvas id="gateCanvas" width="720" height="360" aria-label="Scratch to review"></canvas>
+          </div>
+          <div class="coverage-row">
+            <div class="bar"><i id="coverageFill"></i></div>
+            <span id="coverage" class="mono">0%</span>
+            <span class="mono dim">release ≥ 62%</span>
+          </div>
+          <p id="gateHint" class="hint">The plate is opaque until you scratch it. Coverage is review, not intent.</p>
+        </div>
 
-    <section class="panel output">
-      <h2><span>03</span> Output</h2>
-      <div class="meter-head">
-        <span>BUDGET</span>
-        <div id="meter" class="meter"></div>
-        <span id="meterLabel" class="mono">0 B / 700 MB</span>
+        <div class="panel output">
+          <h2><span>METER</span> Budget</h2>
+          <div class="meter-head">
+            <span>BUDGET</span>
+            <div id="meter" class="meter"></div>
+            <span id="meterLabel" class="mono">0 B / 700 MB</span>
+          </div>
+          <div id="tiles" class="tiles"></div>
+          <div id="positions" class="positions mono"></div>
+          <div id="folder" class="folder mono">no artifact emitted yet</div>
+        </div>
+
+        <div class="panel ledger">
+          <h2><span>LEDGER</span> Append-only</h2>
+          <pre id="logView" class="log"></pre>
+        </div>
       </div>
-      <div id="tiles" class="tiles"></div>
-      <div id="positions" class="positions mono"></div>
-      <div id="folder" class="folder mono">no artifact emitted yet</div>
-    </section>
 
-    <section class="panel ledger">
-      <h2><span>04</span> Ledger</h2>
-      <pre id="logView" class="log"></pre>
-    </section>
-
-    <section class="panel instruments">
-      <h2><span>05</span> Instruments</h2>
-      <div class="instrument-grid">
-        <figure class="instrument tall">
-          <figcaption><span>Substrate · snowflake</span><span>sim.step</span></figcaption>
-          <iframe src="/instruments/snowflake/index.html" title="Snowflake substrate" loading="lazy"></iframe>
-        </figure>
-        <figure class="instrument">
-          <figcaption><span>Spatial hash</span><span>cell stencil</span></figcaption>
-          <iframe src="/instruments/spatial-hash/index.html" title="Spatial hash particles" loading="lazy"></iframe>
-        </figure>
-        <figure class="instrument tall">
-          <figcaption><span>HALCYON · spectral line</span><span>inspect → verdict</span></figcaption>
-          <iframe src="/instruments/spectral-line/index.html" title="Spectral line inspection dashboard" loading="lazy"></iframe>
-        </figure>
-        <figure class="instrument tall">
-          <figcaption><span>Hardware player · waveform</span><span>ingest</span></figcaption>
-          <iframe src="/instruments/audio-player/index.html" title="Audio player with waveform" loading="lazy"></iframe>
-        </figure>
-        <figure class="instrument tall">
-          <figcaption><span>ORBITAL · chrono</span><span>master timeline</span></figcaption>
-          <iframe src="/instruments/calendar/index.html" title="Orbital calendar" loading="lazy"></iframe>
-        </figure>
+      <!-- Ingest as input port -->
+      <div id="player" class="dropzone ingest-port">
+        <div>
+          <strong>DROP INTELLIGENCE</strong>
+          <span>JSON · JSONL · TXT · LOG</span>
+          <label class="pick">browse<input id="file" type="file" multiple accept=".json,.jsonl,.txt,.md,.log,.csv"></label>
+        </div>
       </div>
     </section>
   </main>
@@ -105,7 +100,7 @@ import { createIndustrialAmbientAudioURL } from "./audio.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "&#39;" }[c]));
 const fmtValue = (v) => (typeof v === "string" ? JSON.stringify(v) : String(v));
 const fmtBytes = (n) => {
   n = Number(n) || 0;
@@ -117,6 +112,21 @@ const fmtBytes = (n) => {
 
 // The gate's rubric: lane R only, and a repack must carry a parity proof.
 window.__rubric = { lanes: ["R"], requireParity: true };
+
+// Mode selector for left viewport
+const modeSelect = $("modeSelect");
+const specFrame = $("specFrame");
+const modes = {
+  snowflake: "/instruments/snowflake/index.html",
+  "spatial-hash": "/instruments/spatial-hash/index.html",
+  "spectral-line": "/instruments/spectral-line/index.html",
+  "audio-player": "/instruments/audio-player/index.html",
+  calendar: "/instruments/calendar/index.html"
+};
+modeSelect.addEventListener("change", () => {
+  const src = modes[modeSelect.value] || modes.snowflake;
+  specFrame.src = src;
+});
 
 // ---- audible clock: synthesized turbine loop, replaceable by upload ----
 const audio = $("machineAudio");
