@@ -6,6 +6,9 @@
 sha256:c098769885b55b3361e421b15bcce9b932ecd213a73cbfc86b9b0116ea99e457
 
 # Verification
-# To verify this image locally:
-# docker pull registry.hf.space/7upghost-foundry-machine@sha256:c098769885b55b3361e421b15bcce9b932ecd213a73cbfc86b9b0116ea99e457
-# docker run --rm registry.hf.space/7upghost-foundry-machine@sha256:c098769885b55b3361e421b15bcce9b932ecd213a73cbfc86b9b0116ea99e457 sha256sum -c /app/SHA256SUMS
+# 1. Image integrity (pull exact digest):
+#    docker pull 7upghost/Foundry-Machine@sha256:c098769885b55b3361e421b15bcce9b932ecd213a73cbfc86b9b0116ea99e457
+#
+# 2. Source integrity (run on host, not in container):
+#    git checkout fm-v1
+#    sha256sum -c SHA256SUMS
