@@ -84,3 +84,25 @@ annotation records the tree hash instead.
   a host-side chown.
 - The four corrections are verified by the crate tests and the server suite,
   but no claim is made that this tree is byte-identical to the deleted image.
+
+## fm-v2 (bridge and scanner)
+
+- Added `console/bridge.js`: same-origin only; one hidden iframe per mode;
+  `lab:pause` / `lab:play` on swap; `ready` handshake; seek broadcast; verdict
+  routing to the ledger and scratch gate. The bridge never auto-accepts.
+- Instruments adopt the pause/play/ready protocol. HALCYON and spatial hash seed
+  their state RNG from `?seed=N`; HALCYON and spatial-hash emit verdicts.
+- `console/instruments/scanner/` reads the latest Lane R `refactor` job from the
+  console ledger snapshot (fallback `/ledger`). Refactor ledger rows carry
+  per-leaf digest, reference digest and source index for the risk grid.
+- `console/gate.js` `arm()` accepts a payload or a component verdict.
+- `console/index.html`: fixed the pre-existing `esc()` syntax error that stopped
+  the module from running; added the scanner mode.
+- Executed on the local tree (2026-12-15, no Docker): `node --check` on every
+  console and instrument script, and a Chromium run of the console served from
+  `server.py`. The browser run confirmed the bridge, mode swap/lifecycle,
+  HALCYON verdicts and seeded replay, the scratch gate releasing a component
+  verdict, and the scanner rendering a real Lane R job with 9 blocks. This is a
+  local-tree pass, not a container pass.
+- Image `sha256:c0987698...` was built from `fm-v1-built` and is stale until the
+  HF Space rebuilds from this tree. See `IMAGE_DIGEST.txt`.

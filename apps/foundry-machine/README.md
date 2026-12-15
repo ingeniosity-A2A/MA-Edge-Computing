@@ -75,6 +75,7 @@ server.py                 transport, ledger, gate, score, emit (stdlib only)
 foundry_core.py           parity/budget/lane invariants + self-test
 console/
   index.html              console shell and renderers
+  bridge.js               same-origin message bus: pause/play, seek, verdicts
   wire.js                 the assembly: intake -> refactor -> gate -> emit
   gate.js                 scratch-to-reveal
   refactor.js             Lane R repack (imports the parity proof)
@@ -83,13 +84,23 @@ console/
   ledger.js, ingest.js, emit.js, transport.js
   oil.js, oil.css, oil-gauge.html, audio.js   oil sight-glass transport
   console.css
-  instruments/            snowflake, spatial-hash, spectral-line, audio-player, calendar
+  instruments/            snowflake, spatial-hash, scanner, spectral-line, audio-player, calendar
 tests/test_machine.py     end-to-end HTTP tests (subprocess, ephemeral port)
 ```
 
+## Bridge
+
+`console/bridge.js` is the one seam. Every instrument is a same-origin iframe
+with its own state. The bridge mounts each mode hidden, sends `lab:pause` and
+`lab:play` on swap, sends `{type:"seek", t}` to the active iframe, accepts
+`ready`, and routes `verdict` messages into the ledger and scratch gate. A
+verdict with disposition `RELEASED` (or `pass`/`clean`) stays pending and arms
+the gate; `QUARANTINE`, `SEALED` and `INCINERATE` hold as quarantined. The
+bridge never auto-accepts. `?seed=N` is passed to each mounted iframe.
+
 ## Instruments
 
-The six supplied component sources are used, not reimplemented:
+The supplied component sources are used, not reimplemented:
 
 - **Oil sight-glass** (`oil.js` + `oil.css` + `oil-gauge.html`) is the transport.
   Its class is instantiated against a shadow root so its global CSS cannot repaint
@@ -98,7 +109,13 @@ The six supplied component sources are used, not reimplemented:
 - **Snowflake**, **spatial hash**, **spectral line**, **audio player** and
   **calendar** are embedded as same-origin instrument panels. Their demo wrappers
   were generated from the supplied `src/index.html` bodies; `script.js` and
-  `style.css` are the supplied files.
+  `style.css` are the supplied files. They pause while hidden and play when
+  selected through the bridge.
+- **Scanner** (`instruments/scanner/`) reads the latest Lane R `refactor` job
+  from the console ledger snapshot (`window.__ledgerSnapshot`), with `/ledger` as
+  the fallback. It shows one tile per flattened leaf with per-row parity status
+  and source/repacked positions for the selected block. Refactor rows carry a
+  digest, reference digest and source index for that view.
 - Spatial hash needed the fixes named in `WIRING.md`: `math` -> `Math`,
   `fast.indexOf` -> `Array.indexOf`, a seeded `Calc.rand` (mulberry32), and a
   no-op `CCapture` shim. `lucide` and `three.js` are vendored so the console works
@@ -118,15 +135,20 @@ Executed on this Debian host (2026-12-15) with `./verify.sh --no-docker`:
   verdict hold, `/score` 503 without a model, `/score` 200 with one, artifact and
   manifest on disk).
 - `node --check` on every console module and instrument script.
+- browser render (local tree, no Docker): Chromium loaded the console from a
+  local server; the bridge mounted the instruments, switched modes, routed
+  verdicts to the ledger and scratch gate, replayed HALCYON with the same seed,
+  and the scanner rendered the latest Lane R repack job with per-block parity.
 - `docker compose config -q`: valid.
 - `sha256sum -c SHA256SUMS`: clean.
 
-Not executed here: `docker compose up` and a real browser. The sandbox's Docker
-daemon cannot create image layers (its vfs layer store is inconsistent), so the
-container was not started in this environment even though the app itself was run
-and tested directly on the host. The console JS is parse-checked but was not
-rendered in a browser. The Rust sources are the handoff's, with the confirmed
-defects corrected; see `PROVENANCE.md`.
+Not executed here: `docker build`, `docker compose up`, and the container
+runtime. The sandbox's Docker daemon cannot create image layers (its vfs layer
+store is inconsistent), so the container was not started in this environment
+even though the app itself was run and tested directly on the host. The browser
+pass above is a **no-docker, local-tree pass, not a container pass**. The Rust
+sources are the handoff's, with the confirmed defects corrected; see
+`PROVENANCE.md`.
 
 ## Deviations from the supplied sources
 
@@ -157,5 +179,11 @@ defects corrected; see `PROVENANCE.md`.
   guard before emit lives in `wire.js`); `content-hash.js` and `determinism.js`
   were extracted from `refactor.js` with identical hashes on four sample
   payloads.
+- Bridge and instruments (fm-v2): new `console/bridge.js` seam; pause/play and
+  ready handshake in all instruments; HALCYON and spatial-hash seeded from
+  `?seed=N`; HALCYON/spatial-hash verdicts routed to the ledger and gate;
+  `gate.js` `arm()` serves payloads and component verdicts; scanner added under
+  `console/instruments/scanner/`; `refactor.js` records per-row parity evidence
+  for the scanner. See the verification note for the local browser pass.
 - Instruments: wrapper pages, the spatial-hash shims above, and vendored
   `lucide.min.js` / `three.min.js`.

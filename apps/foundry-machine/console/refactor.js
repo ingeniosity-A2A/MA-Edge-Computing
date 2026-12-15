@@ -5,7 +5,8 @@
 // lossless. Collisions and metadata clashes are failures, not merges.
 // The proof itself lives in content-hash.js so the server, tests and console
 // can share one definition.
-import { parity } from "./content-hash.js";
+import { parity, normalize } from "./content-hash.js";
+import { canonical, digest } from "./determinism.js";
 export { contentHash } from "./content-hash.js";
 export { parity };
 
@@ -43,13 +44,36 @@ export class Refactor {
     const text = JSON.stringify(repacked, null, 2);
     const bytes = enc.encode(text);
     const proof = parity(parsed, repacked, { rename: nameMap, meta });
-    const rows = flatten(repacked);
+    // Per-row parity for the scanner: compare normalized source leaves with
+    // repacked leaves. An added metadata key has no source reference, so it
+    // reads as review, not a content match.
+    const normalizedSource = flatten(normalize(parsed, { rename: nameMap, exclude: new Set(meta) }));
+    const sourceIndex = new Map(normalizedSource.map((row, i) => [row.path, i]));
+    const sourceByPath = new Map(normalizedSource.map((row) => [row.path, row.value]));
+    const repackedRows = flatten(repacked);
+    const rows = repackedRows.map((row, i) => {
+      const hasRef = sourceByPath.has(row.path);
+      const rowDigest = digest(canonical(row.value));
+      const reference = hasRef ? digest(canonical(sourceByPath.get(row.path))) : null;
+      return {
+        ...row,
+        id: row.path || `B${i + 1}`,
+        match: hasRef ? rowDigest === reference : true,
+        digest: rowDigest,
+        reference,
+        sourceIndex: hasRef ? sourceIndex.get(row.path) : null,
+        sourceCount: normalizedSource.length,
+        repackedIndex: i,
+        repackedCount: repackedRows.length,
+      };
+    });
 
-    this.ledger?.append({
+    const entry = this.ledger?.append({
       op: "refactor",
       lane: "R",
       verdict: proof.ok ? "pass" : "fail",
       raw: `repack ${proof.ok ? "parity" : "PARITY FAIL"} · ${rows.length} rows · ${bytes.length} B`,
+      evidence: { name: payload.name ?? null, parity: proof.ok, proof, rows },
     });
 
     return {
@@ -58,6 +82,7 @@ export class Refactor {
       bytes,
       sourceText: source,
       seq: payload.seq ?? 0,
+      ledgerSeq: entry?.seq ?? null,
       lane: "R",
       parity: proof.ok,
       proof,

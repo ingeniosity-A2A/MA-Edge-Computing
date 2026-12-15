@@ -8,6 +8,8 @@ import { mountTransport } from "./transport.js";
 
 const API = location.origin;
 const ledger = new Ledger();
+// Read-only snapshot for same-origin instruments (the console owns the ledger).
+window.__ledgerSnapshot = () => ledger.replay();
 const emit = new Emit({ ledger, budgetBytes: 700e6, segments: 7 });
 const refactor = new Refactor({ ledger, rubric: window.__rubric });
 let transportTime = null;
@@ -92,7 +94,8 @@ const MODES = {
   "spatial-hash": "./instruments/spatial-hash/index.html",
   "spectral-line": "./instruments/spectral-line/index.html",
   "audio-player": "./instruments/audio-player/index.html",
-  calendar: "./instruments/calendar/index.html"
+  calendar: "./instruments/calendar/index.html",
+  scanner: "./instruments/scanner/index.html"
 };
 for (const [name, src] of Object.entries(MODES)) bridge.mount(name, src);
 const modeSelect = document.getElementById("modeSelect");

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scanner</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="scanner">
+  <section class="risk-panel">
+    <header>
+      <h2>Risk by block</h2>
+      <span class="job-id" id="jobId">—</span>
+    </header>
+    <div class="grid-meta">
+      <span id="blockCount">0 blocks</span>
+      <span class="legend"><i class="dev"></i>Deviates <i class="rev"></i>Review <i class="mat"></i>Matched</span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="positions-panel">
+    <header>
+      <h2>Positions</h2>
+      <span class="job-ref" id="jobRef">No job loaded</span>
+    </header>
+    <div class="clause-list" id="clauseList">
+      <div class="empty">Select a block to inspect alignment.</div>
+    </div>
+    <div class="position-legend">
+      <span class="dot draft"></span>Source block
+      <span class="dot redline"></span>Repacked block
+    </div>
+  </section>
+</main>
+<script src="./script.js"></script>
+</body>
+</html>
