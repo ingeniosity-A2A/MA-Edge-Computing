@@ -1,0 +1,17 @@
+{
+ "base_revision": "dd713156a0cc0ed1537a0ba9641a45af1ffd20c5",
+ "files": 45,
+ "generated_at": "2026-12-15",
+ "missing": [
+  "Cargo.toml",
+  "Cargo.lock",
+  "crates/ava-written",
+  "crates/ava-gate",
+  "console/determinism.js",
+  "console/content-hash.js",
+  "/score endpoint"
+ ],
+ "status": "partial",
+ "tier": "no-docker",
+ "tree_sha256": "35534b63b51a6fd3b197ed780898b1271d768d1ca2be78bc427afe03ceb60b79"
+}
