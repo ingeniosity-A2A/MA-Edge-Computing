@@ -1,10 +1,23 @@
+import { seeded } from "../../determinism.js";
+
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const $ = (id) => document.getElementById(id);
   const DPR = () => Math.min(devicePixelRatio || 1, 2);
   const lerp = (a, b, t) => a + (b - a) * t;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const rand = (a, b) => a + Math.random() * (b - a);
+  // State entropy comes from the seed the console bridge passes in; display
+  // noise (sparklines, spectral grain) stays unseeded and never advances state.
+  const SEED = (Number(new URLSearchParams(location.search).get("seed")) | 0) || 1;
+  const rng = seeded(SEED);
+  const rand = (a, b) => a + rng() * (b - a);
+  const stateGauss = () => {
+    let u = 0,
+      v = 0;
+    while (!u) u = rng();
+    while (!v) v = rng();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  };
   const gauss = () => {
     let u = 0,
       v = 0;
@@ -162,15 +175,15 @@
     partNo += 1;
     const comp = {};
     ELEMENTS.forEach((e) => {
-      comp[e.sym] = Math.max(0.02, e.nominal + gauss() * e.sd);
+      comp[e.sym] = Math.max(0.02, e.nominal + stateGauss() * e.sd);
     });
-    if (Math.random() < 0.1) {
-      const e = ELEMENTS[1 + Math.floor(Math.random() * 3)];
+    if (rng() < 0.1) {
+      const e = ELEMENTS[1 + Math.floor(rng() * 3)];
       comp[e.sym] = e.min - rand(0.1, 0.35) * (e.max - e.min);
     }
     const ok = !ELEMENTS.some((e) => outOfSpec(e, comp[e.sym]));
     const flaw =
-      ok && Math.random() > 0.3
+      ok && rng() > 0.3
         ? null
         : { x: rand(1.5, 6.5), y: rand(1, 4), r: rand(0.8, 1.6) };
     return {
@@ -419,6 +432,23 @@
     parts += 1;
     if (p.ok) passes += 1;
     p.spectrum = synth(p.comp);
+    // report the verdict up the seam; the console owns the ledger and gate
+    if (window.parent !== window && visible)
+      parent.postMessage(
+        {
+          type: "verdict",
+          op: "inspect",
+          t: at.getTime() / 1000,
+          lane: "R",
+          source: "halcyon",
+          id: label(p),
+          evidence: ELEMENTS.filter((e) => outOfSpec(e, p.comp[e.sym])).map(
+            (e) => `${e.sym} ${p.comp[e.sym] < e.min ? "low" : "high"}`
+          ),
+          disposition: p.ok ? "RELEASED" : "SEALED"
+        },
+        location.origin
+      );
   }
   function inspect(p) {
     if (p.inspected) return;
@@ -456,7 +486,7 @@
   function cellScore(p, i) {
     const x = i % 8,
       y = Math.floor(i / 8),
-      base = 0.08 + Math.random() * 0.12;
+      base = 0.08 + rng() * 0.12;
     if (!p.flaw) return base;
     const d = Math.hypot(x - p.flaw.x, (y - p.flaw.y) * 1.2);
     return clamp(base + Math.max(0, 1 - d / (p.flaw.r * 2)) * 0.9, 0, 1);
@@ -709,7 +739,7 @@
     if (visible) requestAnimationFrame(frame);
   }
   // when embedded in the portfolio, stop animating while scrolled out of view
-  let visible = true;
+  let visible = window.parent === window;
   addEventListener("message", (e) => {
     if (e.origin !== location.origin) return;
     if (e.data === "lab:pause") visible = false;
@@ -717,6 +747,13 @@
       visible = true;
       last = 0;
       requestAnimationFrame(frame);
+    }
+    if (e.data && e.data.type === "seek") {
+      // replay from the belt: ledger time maps to the part under the laser
+      const t = Number(e.data.t) || 0;
+      const id = 20930 + Math.round(t / (DWELL + MOVE));
+      const p = belt$.find((q) => q.id === id && q.inspected);
+      if (p) replay(p.id);
     }
   });
 
@@ -760,5 +797,7 @@
   current = belt$[LASER_AT - 1];
   show(current);
   shown = Float32Array.from(current.spectrum);
-  requestAnimationFrame(frame);
+  if (visible) requestAnimationFrame(frame);
+  if (window.parent !== window)
+    parent.postMessage({ type: "ready", source: "halcyon" }, location.origin);
 })();

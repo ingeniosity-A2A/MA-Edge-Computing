@@ -1,18 +1,13 @@
+import { seeded } from "../../determinism.js";
+
 // Local shims for the CodePen's CDN helpers (mathjs, fast.js, CCapture) and a
-// seeded Calc. The WIRING determinism fixes: math.floor -> Math.floor,
-// fast.indexOf -> Array.indexOf, Calc.rand -> seeded.
-const math = Math;
+// seeded Calc. Determinism fixes: Math.floor, Array.prototype.indexOf and a
+// mulberry32 stream seeded from the console bridge's ?seed=N.
 const fast = { indexOf: (arr, item) => Array.prototype.indexOf.call(arr, item) };
 const CCapture = class { constructor() {} start() {} stop() {} save() {} capture() {} };
+const SEED = (Number(new URLSearchParams(location.search).get("seed")) | 0) || 1;
 const Calc = (() => {
-  let s = 0x9e3779b9 >>> 0;
-  const next = () => {                    // mulberry32
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  const next = seeded(SEED);
   return {
     rand: (a = 0, b = 1) => a + next() * (b - a),
     clamp: (v, a, b) => Math.max(a, Math.min(b, v)),
@@ -33,8 +28,8 @@ class SpatialHash {
   }
   
   key(point) {
-    let x = math.floor(point.x / this.cellSize);
-    let y = math.floor(point.y / this.cellSize);
+    let x = Math.floor(point.x / this.cellSize);
+    let y = Math.floor(point.y / this.cellSize);
     return `${x}-${y}`;
   }
   
@@ -43,8 +38,8 @@ class SpatialHash {
     let cell = this.cells[key];
     if(!cell) {
       cell = this.cells[key] = {};
-      cell.x = math.floor(point.x / this.cellSize);
-      cell.y = math.floor(point.y / this.cellSize);
+      cell.x = Math.floor(point.x / this.cellSize);
+      cell.y = Math.floor(point.y / this.cellSize);
       cell.alpha = 0;
       cell.alphaTarget = 0;
       cell.items = [];
@@ -85,7 +80,7 @@ class Point {
     this.demo.sh.insert(this);
     this.hash = this.demo.sh.key(this);
     this.lastHash = this.hash;
-    this.thresh = math.pow(this.demo.sh.cellSize, 2);
+    this.thresh = Math.pow(this.demo.sh.cellSize, 2);
     this.compareList = [];
     this.scale = 1;
     this.scaleTarget = 1;
@@ -99,9 +94,9 @@ class Point {
     let dy = other.y - this.y;
     let dist = dx * dx + dy * dy;
     if(dist < this.thresh) {
-      let angle = math.atan2(dy, dx);
-      let cos = math.cos(angle);
-      let sin = math.sin(angle);
+      let angle = Math.atan2(dy, dx);
+      let cos = Math.cos(angle);
+      let sin = Math.sin(angle);
       let mag = (this.thresh - dist) * 0.0001;
       this.vx -= cos * mag;
       this.vy -= sin * mag;
@@ -119,10 +114,10 @@ class Point {
     let thresh = this.thresh * 3;
     this.scaleTarget = 1;
     if(dist < thresh) {
-      let angle = math.atan2(dy, dx);
+      let angle = Math.atan2(dy, dx);
       let mag = (thresh - dist) * 0.0003;
-      this.vx -= math.cos(angle) * mag;
-      this.vy -= math.sin(angle) * mag;
+      this.vx -= Math.cos(angle) * mag;
+      this.vy -= Math.sin(angle) * mag;
       this.scaleTarget = 1 + (thresh - dist) * 0.009;
     }
   }
@@ -137,6 +132,24 @@ class Point {
     if(this.hash != this.lastHash) {
       this.demo.sh.remove(this, this.lastHash);
       this.demo.sh.insert(this);
+      // report the cell move; density is the bias signal (throttled per cell)
+      const cell = this.demo.sh.cells[this.hash];
+      if (window.parent !== window && cell && cell.items.length > 8) {
+        const now = Date.now();
+        if (now - (this.demo.densitySent.get(this.hash) ?? 0) > 500) {
+          this.demo.densitySent.set(this.hash, now);
+          parent.postMessage({
+            type: "verdict",
+            op: "density",
+            t: now / 1000,
+            lane: "gate",
+            source: "spatialhash",
+            id: this.hash,
+            evidence: { count: cell.items.length, alphaTarget: cell.alphaTarget },
+            disposition: cell.items.length > 16 ? "QUARANTINE" : "RELEASED"
+          }, location.origin);
+        }
+      }
     }
     
     this.vx += (this.demo.mouse.x - this.demo.width / 2) * 0.0009;
@@ -208,6 +221,8 @@ class Demo {
       y: 0
     };
     this.hue = 160;
+    this.densitySent = new Map();
+    this.running = window.parent === window;
     
     this.capturer = new CCapture( { 
       verbose: true, 
@@ -220,7 +235,6 @@ class Demo {
     this.capturing = false;
     
     this.reset();
-    this.loop();
     
     window.addEventListener('resize', () => this.onResize());
     window.addEventListener('mousemove', (e) => this.onMousemove(e));
@@ -353,8 +367,8 @@ class Demo {
     this.ctx.strokeStyle = 'hsla(0, 0%, 100%, 0.05)';
     this.ctx.stroke();
     
-    let mxc = math.floor(this.mouse.x / this.sh.cellSize);
-    let myc = math.floor(this.mouse.y / this.sh.cellSize);
+    let mxc = Math.floor(this.mouse.x / this.sh.cellSize);
+    let myc = Math.floor(this.mouse.y / this.sh.cellSize);
     
     for(let key in this.sh.cells) {
       let cell = this.sh.cells[key];
@@ -386,6 +400,7 @@ class Demo {
   }
   
   loop() {
+    if(!this.running) return;
     this.currTime = Date.now();
     if(this.oldTime) {
       this.dt = (this.currTime - this.oldTime) / (1000 / 60);
@@ -398,4 +413,18 @@ class Demo {
   }
 }
 
-let demo = new Demo();
+const demo = new Demo();
+function start() {
+  if(demo.running) return;
+  demo.running = true;
+  demo.oldTime = 0;
+  demo.loop();
+}
+addEventListener("message", (e) => {
+  if (e.origin !== location.origin) return;
+  if (e.data === "lab:pause") demo.running = false;
+  if (e.data === "lab:play") start();
+});
+if (demo.running) demo.loop();
+if (window.parent !== window)
+  parent.postMessage({ type: "ready", source: "spatialhash" }, location.origin);

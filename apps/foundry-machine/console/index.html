@@ -32,9 +32,7 @@
           <option value="calendar">chrono</option>
         </select>
       </div>
-      <div id="specHost" class="spec-host">
-        <iframe id="specFrame" src="/instruments/snowflake/index.html" title="Mode component" loading="lazy"></iframe>
-      </div>
+      <div id="specHost" class="spec-host"></div>
       <div class="transport-deck">
         <button id="transportPlay" class="transport-play" type="button" aria-label="Play / pause">▶</button>
         <div id="oilSightGauge" class="oil-host" aria-label="Machine transport"></div>
@@ -100,7 +98,7 @@ import { createIndustrialAmbientAudioURL } from "./audio.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
-  ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "&#39;" }[c]));
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmtValue = (v) => (typeof v === "string" ? JSON.stringify(v) : String(v));
 const fmtBytes = (n) => {
   n = Number(n) || 0;
@@ -112,21 +110,6 @@ const fmtBytes = (n) => {
 
 // The gate's rubric: lane R only, and a repack must carry a parity proof.
 window.__rubric = { lanes: ["R"], requireParity: true };
-
-// Mode selector for left viewport
-const modeSelect = $("modeSelect");
-const specFrame = $("specFrame");
-const modes = {
-  snowflake: "/instruments/snowflake/index.html",
-  "spatial-hash": "/instruments/spatial-hash/index.html",
-  "spectral-line": "/instruments/spectral-line/index.html",
-  "audio-player": "/instruments/audio-player/index.html",
-  calendar: "/instruments/calendar/index.html"
-};
-modeSelect.addEventListener("change", () => {
-  const src = modes[modeSelect.value] || modes.snowflake;
-  specFrame.src = src;
-});
 
 // ---- audible clock: synthesized turbine loop, replaceable by upload ----
 const audio = $("machineAudio");
@@ -152,6 +135,7 @@ window.renderLogLine = (raw, entry = {}) => {
   const v = entry.severity === "fail" ? "fail" : (entry.verdict ?? "pending");
   line.className = `log-line v-${v}`;
   if (entry.t != null) line.dataset.t = entry.t;
+  if (entry.seq != null) line.dataset.seq = entry.seq;
   line.innerHTML =
     `<span class="log-seq">${esc(entry.seq ?? "·")}</span>` +
     `<span class="log-lane">${esc(entry.lane ?? "?")}</span>` +
@@ -162,6 +146,20 @@ window.renderLogLine = (raw, entry = {}) => {
   while (log.children.length > 400) log.removeChild(log.firstChild);
   log.scrollTop = log.scrollHeight;
   window.setConn("live");
+};
+
+window.updateLogVerdict = (entry, raw) => {
+  if (!entry || entry.seq == null) return;
+  const line = $("logView").querySelector(`.log-line[data-seq="${entry.seq}"]`);
+  if (!line) return;
+  const v = entry.severity === "fail" ? "fail" : (entry.verdict ?? "pending");
+  line.className = `log-line v-${v}`;
+  const vEl = line.querySelector(".log-v");
+  if (vEl) vEl.textContent = v;
+  if (raw != null) {
+    const rEl = line.querySelector(".log-raw");
+    if (rEl) rEl.textContent = String(raw);
+  }
 };
 
 window.renderCoverage = (c) => {

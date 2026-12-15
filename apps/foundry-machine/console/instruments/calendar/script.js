@@ -1692,8 +1692,10 @@
   refreshAll(true);
 
   const clock = new THREE.Clock();
+  let running = window.parent === window;
 
   function animate() {
+    if (!running) return;
     requestAnimationFrame(animate);
 
     const elapsed = clock.getElapsedTime();
@@ -1742,5 +1744,15 @@
     renderer.render(postScene, postCamera);
   }
 
-  animate();
+  addEventListener("message", (e) => {
+    if (e.origin !== location.origin) return;
+    if (e.data === "lab:pause") running = false;
+    if (e.data === "lab:play" && !running) {
+      running = true;
+      requestAnimationFrame(animate);
+    }
+  });
+  if (running) animate();
+  if (window.parent !== window)
+    parent.postMessage({ type: "ready", source: "calendar" }, location.origin);
 })();

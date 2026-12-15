@@ -3,12 +3,14 @@ import { Ingest } from "./ingest.js";
 import { Refactor } from "./refactor.js";
 import { Emit } from "./emit.js";
 import { ScratchGate } from "./gate.js";
+import { Bridge } from "./bridge.js";
 import { mountTransport } from "./transport.js";
 
 const API = location.origin;
 const ledger = new Ledger();
 const emit = new Emit({ ledger, budgetBytes: 700e6, segments: 7 });
 const refactor = new Refactor({ ledger, rubric: window.__rubric });
+let transportTime = null;
 
 // Uint8Array -> base64 without spreading a million arguments.
 function b64(bytes) {
@@ -29,12 +31,82 @@ emit.writeRemote = async (payload) => {
   return r.json();
 };
 
+// THE GATE: one scratch plate for payload releases and component verdicts.
+const gate = new ScratchGate(document.getElementById("gateCanvas"), {
+  threshold: 0.62,
+  onCoverage: (c) => window.renderCoverage(c),
+  onArm: (_entry, verdict) => {
+    if (verdict?.kind === "payload") return;
+    const hint = document.getElementById("gateHint");
+    if (hint) {
+      hint.textContent =
+        `pending ${verdict?.source ?? "component"} ${verdict?.op ?? "verdict"} ` +
+        `${verdict?.id ?? ""} · scratch to pass`;
+    }
+  },
+  onRelease: async (cov, armed) => {
+    if (!armed) return;
+    const { entry, verdict } = armed;
+    if (verdict?.kind === "payload") {
+      const { payload, r } = verdict;
+      // Fail closed: a repack without a parity proof is reviewed, not released.
+      if (!r.parity) { window.renderHold({ ok: false, reason: "parity" }); return; }
+      await fetch(`${API}/gate`, { method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ seq: r.seq, coverage: cov }) });
+      const out = await emit.writeRemote({
+        name: payload.name.replace(/\.json$/, "") + ".refactored.json",
+        bytes: r.bytes, lane: r.lane, seq: r.seq, rows: r.rows,
+        parity: r.parity, verdict: "pass"
+      });
+      if (out.ok) window.renderFolder(out.meter, out.manifest);
+      else window.renderHold(out);
+      return;
+    }
+    // Component verdict: the scratch is the release.
+    if (!entry) return;
+    ledger.verdict(entry.seq, "pass", { coverage: cov });
+    window.updateLogVerdict?.(entry, `${entry.raw ?? entry.op} · released by scratch`);
+    const hint = document.getElementById("gateHint");
+    if (hint) {
+      hint.textContent =
+        `released ${verdict?.source ?? "component"} verdict by scratch · ` +
+        `coverage ${Math.round(cov * 100)}%`;
+    }
+  }
+});
+window.__pendingGate = gate;
+
+// THE SEAM: mount every mode once, swap the active iframe, carry verdicts up.
+const bridge = new Bridge({
+  ledger,
+  gate,
+  transport: {
+    time: () => transportTime ?? (ledger.last(1)[0]?.t ?? Date.now() / 1000)
+  },
+  onEntry: (e) => window.renderLogLine(e.raw ?? e.op, e)
+});
+
+const MODES = {
+  snowflake: "./instruments/snowflake/index.html",
+  "spatial-hash": "./instruments/spatial-hash/index.html",
+  "spectral-line": "./instruments/spectral-line/index.html",
+  "audio-player": "./instruments/audio-player/index.html",
+  calendar: "./instruments/calendar/index.html"
+};
+for (const [name, src] of Object.entries(MODES)) bridge.mount(name, src);
+const modeSelect = document.getElementById("modeSelect");
+modeSelect?.addEventListener("change", () => {
+  if (MODES[modeSelect.value]) bridge.select(modeSelect.value);
+});
+bridge.select("snowflake");
+
 // INPUT 1: streaming — the container's SSE port
 const ingest = new Ingest({
   ledger,
   onStatus: (s) => window.setConn?.(s),
   onLine: (raw, entry) => {
-    renderLogLine(raw, entry);                        // text viewport
+    window.renderLogLine(raw, entry);                 // text viewport
     window.__substrate?.tick(entry.t);                // snowflake sim.step on ledger time
     window.__hash?.pulse(entry.seq);                  // spatial hash cell highlight
   },
@@ -44,26 +116,9 @@ const ingest = new Ingest({
       metaSet: { refactored: true }, order: "reverse"
     });
     // GATE: quarantined until the operator scratches through it
-    const gate = new ScratchGate(document.getElementById("gateCanvas"), {
-      threshold: 0.62,
-      onCoverage: (c) => renderCoverage(c),
-      onRelease: async (cov) => {
-        // Fail closed: a repack without a parity proof is reviewed, not released.
-        if (!r.parity) { renderHold({ ok: false, reason: "parity" }); return; }
-        await fetch(`${API}/gate`, { method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ seq: r.seq, coverage: cov }) });
-        const out = await emit.writeRemote({
-          name: payload.name.replace(/\.json$/, "") + ".refactored.json",
-          bytes: r.bytes, lane: r.lane, seq: r.seq, rows: r.rows,
-          parity: r.parity, verdict: "pass"
-        });
-        if (out.ok) renderFolder(out.meter, out.manifest);
-        else renderHold(out);
-      }
-    });
-    renderTiles(r.rows);
-    renderPositions(payload.text, r.text);
+    gate.arm({ seq: r.seq }, { kind: "payload", payload, r });
+    window.renderTiles(r.rows);
+    window.renderPositions(payload.text, r.text);
     window.__pendingGate = gate;
   }
 });
@@ -88,7 +143,11 @@ document.getElementById("file").addEventListener("change", async (e) => {
 mountTransport({
   gaugeEl: document.getElementById("oilSightGauge"),
   audioEl: window.audio, ledger,
-  onTime: (t) => window.__dial?.seekToTime(t)
+  onTime: (t) => {
+    transportTime = t;
+    bridge.seek(t);
+    window.__dial?.seekToTime(t);
+  }
 });
 
 // the container's live stream
@@ -96,6 +155,6 @@ ingest.stream(`${API}/stream`, { mode: "sse" });
 
 // ledger replay on boot — the machine remembers
 fetch(`${API}/ledger`).then(r => r.json()).then(({ entries, meter }) => {
-  entries.forEach(e => renderLogLine(e.raw ?? e.op, e));
-  renderFolder(meter, null);
+  entries.forEach(e => window.renderLogLine(e.raw ?? e.op, e));
+  window.renderFolder(meter, null);
 });

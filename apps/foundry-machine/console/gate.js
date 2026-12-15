@@ -1,7 +1,7 @@
 // The gate's hand. Opaque layer eroded by pointer. Coverage is review percentage.
 // Below threshold the artifact stays quarantined. Same removal primitive as sim.melt().
 export class ScratchGate {
-  constructor(canvas, { threshold = 0.62, onRelease, onCoverage } = {}) {
+  constructor(canvas, { threshold = 0.62, onRelease, onCoverage, onArm } = {}) {
     // One gate per canvas: a new review replaces the old one instead of
     // stacking a second set of pointer listeners on the same element.
     if (canvas.__scratchGate) canvas.__scratchGate.destroy();
@@ -11,6 +11,8 @@ export class ScratchGate {
     this.threshold = threshold;
     this.onRelease = onRelease;
     this.onCoverage = onCoverage;
+    this.onArm = onArm;
+    this.armed = null;
     this.released = false;
     this._down = false;
     this._samples = 0;
@@ -22,6 +24,16 @@ export class ScratchGate {
   destroy() {
     this._ac?.abort();
     if (this.cv.__scratchGate === this) delete this.cv.__scratchGate;
+  }
+
+  // Arm the plate for a pending payload or component verdict. Repaints the
+  // opaque layer so every release must be earned by a fresh scratch.
+  arm(entry, verdict = {}) {
+    this.armed = { entry, verdict };
+    this.paint();
+    this.onCoverage?.(0);
+    this.onArm?.(entry, verdict);
+    return this.armed;
   }
 
   paint() {
@@ -54,7 +66,7 @@ export class ScratchGate {
     this.onCoverage?.(cov);
     if (!this.released && cov >= this.threshold) {
       this.released = true;
-      this.onRelease?.(cov);
+      this.onRelease?.(cov, this.armed);
     }
     return cov;
   }

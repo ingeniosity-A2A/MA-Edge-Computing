@@ -30,6 +30,23 @@ export class Ledger {
     return () => this._subs.delete(fn);
   }
 
+  // A verdict is the one mutable field: the gate records it on the entry.
+  verdict(seq, verdict, extra = {}) {
+    const e = this.entries.find((x) => x.seq === seq);
+    if (!e) return null;
+    e.verdict = verdict;
+    if (extra && typeof extra === "object") Object.assign(e, extra);
+    for (const fn of this._subs) {
+      try { fn(e); } catch (_) { /* a subscriber never breaks the ledger */ }
+    }
+    return e;
+  }
+
+  filter(query = {}) {
+    const keys = Object.keys(query);
+    return this.entries.filter((e) => keys.every((k) => e[k] === query[k]));
+  }
+
   replay() { return this.entries.slice(); }
 
   last(n = 1) { return this.entries.slice(-n); }

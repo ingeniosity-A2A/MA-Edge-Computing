@@ -13,6 +13,7 @@ let ctx,
   remain = false,
   SC = 1,
   seeking = false;
+let visible = window.parent === window;
 const mmss = (s) =>
   isFinite(s)
     ? Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0")
@@ -409,6 +410,7 @@ function peaks() {
   }
 }
 function draw() {
+  if (!visible) return;
   bands();
   peaks();
   g.clearRect(0, 0, W, H);
@@ -513,5 +515,18 @@ function draw() {
   if (!seeking && isFinite(dur) && dur > 0) setV($("#seek"), ct / dur);
   requestAnimationFrame(draw);
 }
+addEventListener("message", (e) => {
+  if (e.origin !== location.origin) return;
+  if (e.data === "lab:pause") {
+    visible = false;
+    audio.pause();
+  }
+  if (e.data === "lab:play" && !visible) {
+    visible = true;
+    requestAnimationFrame(draw);
+  }
+});
 renderPL();
-draw();
+if (visible) draw();
+if (window.parent !== window)
+  parent.postMessage({ type: "ready", source: "audio-player" }, location.origin);

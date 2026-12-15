@@ -632,8 +632,10 @@ function grow(dt) {
 let last = performance.now();
 let dirty = false;
 let lastRender = 0;
+let visible = window.parent === window;
 
 function frame(now) {
+  if (!visible) return;
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   if (state.drift && !state.breathing) {
@@ -839,4 +841,15 @@ newButton.addEventListener("click", newCrystal);
 setDrift(state.drift);
 setZoom(1);
 newCrystal();
-requestAnimationFrame(frame);
+addEventListener("message", (e) => {
+  if (e.origin !== location.origin) return;
+  if (e.data === "lab:pause") visible = false;
+  if (e.data === "lab:play" && !visible) {
+    visible = true;
+    last = performance.now();
+    requestAnimationFrame(frame);
+  }
+});
+if (visible) requestAnimationFrame(frame);
+if (window.parent !== window)
+  parent.postMessage({ type: "ready", source: "snowflake" }, location.origin);

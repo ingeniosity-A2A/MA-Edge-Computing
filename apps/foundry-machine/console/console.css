@@ -120,6 +120,7 @@ body {
   min-height: 420px;
   border: 0;
 }
+.spec .spec-host iframe[hidden] { display: none; }
 
 /* Right: .info + .pl */
 .info { gap: 10px; }
