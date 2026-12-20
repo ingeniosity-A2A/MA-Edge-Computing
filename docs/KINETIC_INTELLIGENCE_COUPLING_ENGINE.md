@@ -1,3 +1,7 @@
+> **RETIRED — 2026-12-19.** This specification describes the retired KICE architecture. Historical reference only; not a current system contract, deployment plan, or source of truth. The replacement architecture is pending and will follow capability-specific intelligence curation, extraction, and injection rather than universal multi-model coupling.
+
+---
+
 # Kinetic Intelligence Coupling Engine (KICE)
 
 ## What it is
