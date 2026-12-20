@@ -1,3 +1,7 @@
+> **RETIRED — 2026-12-19.** This 24/16 intelligence-coupling design belongs to the retired KICE architecture. Historical reference only; do not build, deploy, or treat it as a current intelligence-curation contract. New integrations are capability-specific: curate → extract → validate → inject into the Exoskeleton runtime.
+
+---
+
 # 24/16 Intelligence Coupling and Execution Integration
 
 ## Purpose and authority
