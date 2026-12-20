@@ -52,6 +52,10 @@ Tailscale owns the encrypted network identity and access-control plane. It does 
 
 This directory does not claim that any Tailscale host, device, route, grant, or service is currently online. Repository inspection verifies tracked code and documentation only; live tailnet state requires a fresh authenticated Tailscale/API or host-side check.
 
+## Maintenance inventory
+
+See [RETIREMENT-INVENTORY.md](RETIREMENT-INVENTORY.md) for the tracked implementation inventory and branch retirement comparison.
+
 ## Official references
 
 - [Tailscale documentation](https://tailscale.com/kb/)
