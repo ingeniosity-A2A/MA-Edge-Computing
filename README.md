@@ -4,7 +4,9 @@ Edge runtime projects for the Samsung Galaxy S26 Ultra and Ingeniosity's distrib
 
 ## Network and edge-node architecture
 
-**The Tailscale CLI bot is host-only.** It runs on the Ubuntu VPS beside that host's
+**[Tailscale architecture and implementation index](Tailscale/README.md).
+
+**The Tailscale CLI bot is host-only.**** It runs on the Ubuntu VPS beside that host's
 `tailscaled` daemon and CLI. It is not deployed to the S26 Ultra, Termux, or other
 Android edge clients. The bot observes the S26 as a tailnet peer from the VPS and may
 perform only its explicitly allowlisted, reversible changes to the VPS node's local
@@ -25,7 +27,6 @@ and [AVA-007 Edge Connectivity Runbook](docs/AVA007_EDGE_CONNECTIVITY_RUNBOOK.md
 - [AVA-007 Edge Connectivity Runbook](docs/AVA007_EDGE_CONNECTIVITY_RUNBOOK.md) — S26 Ultra/eSIM boundaries, Android Tailscale ownership, private VPS reachability, Aperture, OpenSandbox, and acceptance tests.
 - [Distributed coordination research integration](docs/DISTRIBUTED_COORDINATION_ARXIV_2401_18030.md) — Rust coordination primitives with explicit limits on convergence and physical OTA-C claims.
 - [Deep Fusion Memory integration](docs/DEEP_FUSION_MEMORY_ARXIV_2610_25100.md) — DFM governance scaffold; no claim of trained hidden-state fusion.
-- [24/16 Intelligence Coupling and execution integration](docs/INTELLIGENCE_COUPLING_24_16.md) — executable Rust evidence coupling, candidate registry, AVA-007 authority boundary, and NVIDIA Aerial research mapping.
 
 ## Sensory Nodes
 
