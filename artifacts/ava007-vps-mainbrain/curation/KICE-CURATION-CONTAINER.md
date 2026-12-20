@@ -1,3 +1,7 @@
+> **RETIRED — 2026-12-19.** This container specification is retired with KICE. Do not build or run it and do not treat its donor allowlist, gates, or approval sequence as current policy. Historical record only.
+
+---
+
 # KICE Curation Container Specification
 
 **Version:** 1.0  
