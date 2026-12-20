@@ -4,9 +4,9 @@ Edge runtime projects for the Samsung Galaxy S26 Ultra and Ingeniosity's distrib
 
 ## Network and edge-node architecture
 
-**[Tailscale architecture and implementation index](Tailscale/README.md).
+[Tailscale architecture and implementation index](Tailscale/README.md).
 
-**The Tailscale CLI bot is host-only.**** It runs on the Ubuntu VPS beside that host's
+**The Tailscale CLI bot is host-only.** It runs on the Ubuntu VPS beside that host's
 `tailscaled` daemon and CLI. It is not deployed to the S26 Ultra, Termux, or other
 Android edge clients. The bot observes the S26 as a tailnet peer from the VPS and may
 perform only its explicitly allowlisted, reversible changes to the VPS node's local
