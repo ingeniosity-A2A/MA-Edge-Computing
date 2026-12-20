@@ -1,3 +1,7 @@
+> **RETIRED — 2026-12-19.** Kinetic-Ava007 / KICE is retired as an active intelligence coordination architecture. This repository subtree is retained as historical source and test evidence pending explicit archive/removal review. Do not deploy it as the current model-curation or intelligence-routing system. Device/edge capabilities that remain useful must be evaluated independently and integrated through the current Exoskeleton runtime contracts.
+
+---
+
 # Kinetic-Ava007
 
 Kinetic-Ava007 is the Rust-native execution and evidence substrate owned by **MA-Edge-Computing**. It is the execution substrate for the Kinetic Intelligence Coupling Engine (KICE) — the model-independent intelligence coordination and evaluation capability — not a new AI model and not a quantum computer.
