@@ -7,6 +7,5 @@ members = [
     "crates/kinetic-gate",
     "crates/kinetic-consensus",
     "crates/kinetic-dfm",
-    "crates/kice",
     "crates/exo-gate",
 ]
