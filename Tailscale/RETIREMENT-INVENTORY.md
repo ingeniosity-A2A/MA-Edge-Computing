@@ -19,15 +19,15 @@ The Tailscale implementation is already distributed across established paths. Th
 
 ## Requested branch retirement assessment
 
-Branch comparisons were run against `main` on 2026-12-19.
+Branch comparisons were run against `main` on 2026-12-19. The ahead counts and unique-file lists below are the relevant retirement evidence; behind counts are intentionally omitted because `main` continued receiving this realignment while the inventory was being written.
 
-| Branch | Ahead | Behind | Unique files | Disposition |
+| Branch | Ahead of main | Unique files | Disposition |
 |---|---:|---:|---|---|
-| `air-ava007-migration` | 0 | 114 | none | Delete candidate; no unique commits |
-| `feat/s26ultra-tailsocks-edge` | 0 | 137 | none | Delete candidate; no unique commits |
-| `dialer/container-apk-build` | 1 | 146 | `apps/Ava007-Dialer/container/Dockerfile`; `apps/Ava007-Dialer/scripts/build-apk-container.sh` | Preserve/review two unique build files before deletion |
-| `feature/novadial-ava007-rotary` | 2 | 146 | `apps/NovaDial-Ava007/ROTARY-INTEGRATION.md`; `Ava007RotarySelectorView.kt`; `activity_dialpad.xml` | Preserve/review unique rotary implementation before deletion |
-| `s26ultra/geniex-chat-android-ref` | 1 | 146 | `S26ULTRA` (modified); `docs/MEC-WORKSPACE.md`; `docs/container-apk-build.md`; `docs/uiverse-card-refs.md` | Reconcile modified file and preserve/review three unique docs before deletion |
+| `air-ava007-migration` | 0 | none | Delete candidate; no unique commits |
+| `feat/s26ultra-tailsocks-edge` | 0 | none | Delete candidate; no unique commits |
+| `dialer/container-apk-build` | 1 | `apps/Ava007-Dialer/container/Dockerfile`; `apps/Ava007-Dialer/scripts/build-apk-container.sh` | Preserve/review two unique build files before deletion |
+| `feature/novadial-ava007-rotary` | 2 | `apps/NovaDial-Ava007/ROTARY-INTEGRATION.md`; `Ava007RotarySelectorView.kt`; `activity_dialpad.xml` | Preserve/review unique rotary implementation before deletion |
+| `s26ultra/geniex-chat-android-ref` | 1 | `S26ULTRA` (modified); `docs/MEC-WORKSPACE.md`; `docs/container-apk-build.md`; `docs/uiverse-card-refs.md` | Reconcile modified file and preserve/review three unique docs before deletion |
 
 ### Deletion limitation
 
