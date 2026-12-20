@@ -1,11 +1,10 @@
 # Complete repository directory tree
 
-Generated from GitHub's recursive Git tree for `main` after the retirement inventory update.
+Generated from GitHub's recursive Git tree for `main`.
 
 - Repository: `ingeniosity-A2A/MA-Edge-Computing`
-- Base commit: `cd9206aa1cb4ddc064192f92dbd67d6d515e12d4`
-- Git tree SHA: `cd9206aa1cb4ddc064192f92dbd67d6d515e12d4`
-- Entries from GitHub: 289 (directories and files)
+- Source commit: `75c2ac75d504bbd0a94980a78ea8a375425d51de`
+- Entries from GitHub: 290 (directories and files)
 - Truncated: no
 
 ```text
@@ -296,9 +295,10 @@ MA-Edge-Computing/
 ├── ava007-frozen-ui.tar.gz
 ├── ava007-frozen-ui.zip
 ├── README.md
+├── REPOSITORY-TREE.md
 ├── S26ULTRA
 ├── steel-ava007-browser-repo (1).zip
 └── steel-ava007-browser-repo.tar (1).gz
 ```
 
-This is a point-in-time snapshot. Regenerate after repository structure changes.
+This is a point-in-time snapshot of the source commit above. Regenerate after repository structure changes.
