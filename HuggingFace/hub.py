@@ -150,7 +150,7 @@ def write_manifest(manifest: dict, output: Path) -> None:
 
 def _safe_target(root: Path, relative: str) -> Path:
     pure = PurePosixPath(relative)
-    if pure.is_absolute() or not pure.parts or "\\\\" in relative or any(p in ("", ".", "..") for p in pure.parts):
+    if pure.is_absolute() or not pure.parts or chr(92) in relative or any(p in ("", ".", "..") for p in pure.parts):
         raise HubError(f"Unsafe artifact path: {relative!r}")
     target = root.joinpath(*pure.parts)
     resolved_root = root.resolve()
