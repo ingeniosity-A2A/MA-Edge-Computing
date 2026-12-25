@@ -123,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("build", help="build and publish an OCI image from a build context")
     p.add_argument("image", help="cr.hf.co/owner/name:tag")
     p.add_argument("context", help="local path or supported hf:// build context")
-    p.add_argument("--flavor", help="Hugging Face build Job flavor; incurs compute usage")
+    p.add_argument("--job", action="store_true", help="build remotely using a Hugging Face Job; incurs compute usage")\n    p.add_argument("--flavor", help="remote build Job flavor; requires --job and incurs compute usage")
 
     p = sub.add_parser("push", help="push a local OCI image")
     p.add_argument("image")
@@ -149,7 +149,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.operation == "create":
             create(args.repo, args.private)
         elif args.operation == "build":
-            build(args.image, args.context, args.flavor)
+            build(args.image, args.context, args.job, args.flavor)
         elif args.operation == "push":
             push(args.image, args.preserve_digests)
         elif args.operation == "pull":
