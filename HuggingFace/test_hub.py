@@ -11,7 +11,7 @@ from unittest.mock import patch
 import hub
 from hub import (
     HubError, _repo_id, _safe_target, inspect_repo, search_hub,
-    stage_files, verify_manifest_file, write_manifest,
+    stage_files, verify_manifest_file, write_manifest, _artifact_url,
 )
 
 
@@ -99,6 +99,12 @@ class HubIntakeTests(unittest.TestCase):
                 self.assertEqual(manifest["revision"], "b" * 40)
                 self.assertEqual(manifest["files"][0]["blob_id"], "c" * 40)
                 self.assertIn(endpoint, request.call_args.args[0])
+
+    def test_artifact_urls_use_correct_repo_type_prefixes(self):
+        base = {"repo_id": "org/repo", "revision": "a" * 40}
+        self.assertIn("/org/repo/resolve/", _artifact_url({**base, "repo_type": "model"}, "config.json"))
+        self.assertIn("/datasets/org/repo/resolve/", _artifact_url({**base, "repo_type": "dataset"}, "data.jsonl"))
+        self.assertIn("/spaces/org/repo/resolve/", _artifact_url({**base, "repo_type": "space"}, "app.py"))
 
     def test_catalog_search_supports_datasets_and_filters_shape(self):
         payload = [{"id": "org/corpus", "sha": "d" * 40, "downloads": 42, "likes": 3,
