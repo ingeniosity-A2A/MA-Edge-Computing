@@ -244,7 +244,7 @@ def _load_manifest(path: Path) -> dict:
 
 def _artifact_url(manifest: dict, relative: str) -> str:
     repo_type = _repo_type(manifest.get("repo_type", "model"))
-    prefix = "" if repo_type == "model" else f"{repo_type}s/"
+    prefix = {"model": "", "dataset": "datasets/", "space": "spaces/"}[repo_type]
     repo_id = urllib.parse.quote(_repo_id(manifest["repo_id"]), safe="/")
     revision = urllib.parse.quote(manifest["revision"], safe="")
     file_path = urllib.parse.quote(relative, safe="/")
