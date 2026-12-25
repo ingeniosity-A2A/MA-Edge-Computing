@@ -2,7 +2,7 @@
 
 - Repository: `ingeniosity-A2A/MA-Edge-Computing`
 - Branch: `main`
-- Source commit: `1fe577e548e1e2acc38ada7c45e04474ae0ae8a3`
+- Source commit: `716933f85de733887ffb2531be4227e9c6669e78`
 - GitHub tree entries: 295
 - Truncated: no
 
