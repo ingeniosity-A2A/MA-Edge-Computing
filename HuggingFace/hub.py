@@ -17,6 +17,7 @@ import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
+from urllib.parse import urlsplit
 from pathlib import Path, PurePosixPath
 
 API_ROOT = "https://huggingface.co/api"
@@ -24,6 +25,19 @@ HUB_ROOT = "https://huggingface.co"
 USER_AGENT = "ma-edge-computing-hf-intake/1.0"
 SHA40 = re.compile(r"^[0-9a-f]{40}$")
 SHA64 = re.compile(r"^[0-9a-f]{64}$")
+MAX_ARTIFACT_BYTES = 1024 * 1024 * 1024 * 1024
+
+
+class _SafeRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected and urlsplit(req.full_url).netloc != urlsplit(newurl).netloc:
+            redirected.remove_header("Authorization")
+            redirected.unredirected_hdrs.pop("Authorization", None)
+        return redirected
+
+
+_SAFE_OPENER = urllib.request.build_opener(_SafeRedirect())
 
 
 class HubError(RuntimeError):
@@ -43,7 +57,7 @@ def _request(url: str, *, accept: str = "application/json", limit: int = 32 * 10
     headers["Accept"] = accept
     req = urllib.request.Request(url, headers=headers, method="GET")
     try:
-        with urllib.request.urlopen(req, timeout=60) as response:
+        with _SAFE_OPENER.open(req, timeout=60) as response:
             length = response.headers.get("Content-Length")
             if length and int(length) > limit:
                 raise HubError(f"Response exceeds {limit} byte safety limit")
@@ -176,7 +190,7 @@ def stage_files(manifest_path: Path, output_dir: Path, patterns: list[str]) -> l
         fd, temp_name = tempfile.mkstemp(prefix=".hf-stage-", dir=str(target.parent))
         digest, total = hashlib.sha256(), 0
         try:
-            with os.fdopen(fd, "wb") as stream, urllib.request.urlopen(req, timeout=120) as response:
+            with os.fdopen(fd, "wb") as stream, _SAFE_OPENER.open(req, timeout=120) as response:
                 declared = response.headers.get("Content-Length")
                 if declared and expected_size is not None and int(declared) != expected_size:
                     raise HubError(f"Hub size mismatch for {relative}: expected {expected_size}, got {declared}")
@@ -185,6 +199,8 @@ def stage_files(manifest_path: Path, output_dir: Path, patterns: list[str]) -> l
                     if not chunk:
                         break
                     total += len(chunk)
+                    if total > MAX_ARTIFACT_BYTES:
+                        raise HubError(f"Artifact exceeds {MAX_ARTIFACT_BYTES} byte staging limit: {relative}")
                     if isinstance(expected_size, int) and total > expected_size:
                         raise HubError(f"Downloaded more than manifest size for {relative}")
                     digest.update(chunk)
