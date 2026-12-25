@@ -2,8 +2,8 @@
 
 - Repository: `ingeniosity-A2A/MA-Edge-Computing`
 - Branch: `main`
-- Source commit: `18ead674ae91cf67277998d40d72f500afe56aee`
-- Source tree: `1b8bca78a6db6f02dca2b336a21a750f8d9abef2`
+- Source commit: `661f009d105c4cba0683798d08cc0efc6e1cf824`
+- Source tree: `c236abdddf6a6a6573d709b6431e16d8fda9b6a8`
 - GitHub tree entries: 292
 - Truncated: no
 
@@ -170,7 +170,7 @@ MA-Edge-Computing/
 │   └── KINETIC_INTELLIGENCE_COUPLING_ENGINE.md
 ├── HuggingFace/
 │   └── README.md
-├── kinetic-ava007/
+├── HuggingFace/\n│   ├── hub.py\n│   └── test_hub.py\n├── kinetic-ava007/
 │   ├── .gitignore
 │   ├── Cargo.lock
 │   ├── Cargo.toml
