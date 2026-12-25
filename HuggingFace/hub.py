@@ -97,7 +97,9 @@ def inspect_repo(repo_id: str, revision: str = "main") -> dict:
         if any(part in ("", ".", "..") for part in pure.parts):
             continue
         lfs = item.get("lfs") or {}
-        oid = lfs.get("sha256")
+        oid = lfs.get("sha256") or lfs.get("oid")
+        if isinstance(oid, str) and oid.startswith("sha256:"):
+            oid = oid.split(":", 1)[1]
         files.append({
             "path": path,
             "size": item.get("size"),
@@ -153,12 +155,11 @@ def stage_files(manifest_path: Path, output_dir: Path, patterns: list[str]) -> l
     entries = manifest.get("files")
     if not isinstance(entries, list):
         raise HubError("Manifest has no file inventory")
-    selected = [entry for entry in entries
-                if isinstance(entry.get("path"), str)
+    selected = [entry for entry in entries if isinstance(entry, dict)
+                and isinstance(entry.get("path"), str)
                 and any(fnmatch.fnmatchcase(entry["path"], p) for p in patterns)]
     if not selected:
         raise HubError("No manifest files matched the requested --include pattern(s)")
-
     output_dir.mkdir(parents=True, exist_ok=True)
     results = []
     for entry in selected:
@@ -166,25 +167,44 @@ def stage_files(manifest_path: Path, output_dir: Path, patterns: list[str]) -> l
         target = _safe_target(output_dir, relative)
         target.parent.mkdir(parents=True, exist_ok=True)
         url = f"{HUB_ROOT}/{urllib.parse.quote(repo_id, safe='/')}/resolve/{revision}/{urllib.parse.quote(relative, safe='/')}"
-        data = _request(url, accept="application/octet-stream", limit=8 * 1024 * 1024 * 1024)
-        actual = hashlib.sha256(data).hexdigest()
-        expected = entry.get("sha256")
-        if expected and actual != expected:
-            raise HubError(f"SHA-256 mismatch for {relative}: expected {expected}, got {actual}")
-        expected_size = entry.get("size")
-        if isinstance(expected_size, int) and len(data) != expected_size:
-            raise HubError(f"Size mismatch for {relative}: expected {expected_size}, got {len(data)}")
+        headers = _headers()
+        headers["Accept"] = "application/octet-stream"
+        req = urllib.request.Request(url, headers=headers, method="GET")
+        expected_size, expected_hash = entry.get("size"), entry.get("sha256")
+        if expected_hash is not None and (not isinstance(expected_hash, str) or not SHA64.fullmatch(expected_hash)):
+            raise HubError(f"Invalid SHA-256 in manifest for {relative}")
         fd, temp_name = tempfile.mkstemp(prefix=".hf-stage-", dir=str(target.parent))
+        digest, total = hashlib.sha256(), 0
         try:
-            with os.fdopen(fd, "wb") as stream:
-                stream.write(data)
+            with os.fdopen(fd, "wb") as stream, urllib.request.urlopen(req, timeout=120) as response:
+                declared = response.headers.get("Content-Length")
+                if declared and expected_size is not None and int(declared) != expected_size:
+                    raise HubError(f"Hub size mismatch for {relative}: expected {expected_size}, got {declared}")
+                while True:
+                    chunk = response.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    if isinstance(expected_size, int) and total > expected_size:
+                        raise HubError(f"Downloaded more than manifest size for {relative}")
+                    digest.update(chunk)
+                    stream.write(chunk)
                 stream.flush()
                 os.fsync(stream.fileno())
+            actual = digest.hexdigest()
+            if isinstance(expected_size, int) and total != expected_size:
+                raise HubError(f"Size mismatch for {relative}: expected {expected_size}, got {total}")
+            if expected_hash and actual != expected_hash:
+                raise HubError(f"SHA-256 mismatch for {relative}: expected {expected_hash}, got {actual}")
             os.replace(temp_name, target)
+            results.append({"path": relative, "bytes": total, "sha256": actual, "staged": str(target)})
+        except urllib.error.HTTPError as exc:
+            raise HubError(f"Hub download failed for {relative}: HTTP {exc.code}") from exc
+        except urllib.error.URLError as exc:
+            raise HubError(f"Hub download failed for {relative}: {exc.reason}") from exc
         finally:
             if os.path.exists(temp_name):
                 os.unlink(temp_name)
-        results.append({"path": relative, "bytes": len(data), "sha256": actual, "staged": str(target)})
     return results
 
 
