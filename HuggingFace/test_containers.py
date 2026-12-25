@@ -30,13 +30,13 @@ class ContainerControllerTests(unittest.TestCase):
             containers.pull("cr.hf.co/ava007/runtime:v1")
         run.assert_called_once_with(["/usr/bin/hf", "containers", "pull", "cr.hf.co/ava007/runtime:v1"])
 
-    def test_build_flavor_is_explicit(self):
+    def test_remote_build_flavor_requires_explicit_job(self):\n        with self.assertRaisesRegex(containers.ContainerError, "requires --job"):\n            containers.build("cr.hf.co/ava007/runtime:v1", ".", False, "cpu-basic")\n\n    def test_build_flavor_is_explicit(self):
         with patch.object(containers, "_hf", return_value="/usr/bin/hf"), \
              patch.object(containers, "_run") as run:
-            containers.build("cr.hf.co/ava007/runtime:v1", ".", "cpu-basic")
+            containers.build("cr.hf.co/ava007/runtime:v1", ".", True, "cpu-basic")
         run.assert_called_once_with([
             "/usr/bin/hf", "containers", "build", "-t",
-            "cr.hf.co/ava007/runtime:v1", "--flavor", "cpu-basic", "."
+            "--job", "-t", "cr.hf.co/ava007/runtime:v1", "--flavor", "cpu-basic", "."
         ])
 
 
