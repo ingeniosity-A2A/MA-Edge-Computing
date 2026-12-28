@@ -1293,3 +1293,13 @@ html[data-sidebar-open="true"] .sidepanel-shell {
 .tailscale-command-list button { border:1px solid var(--line-2); border-radius:6px; padding:6px 12px; background:transparent; color:var(--ink); font:10px var(--mono); }
 .tailscale-footnote { line-height:1.6; letter-spacing:.04em; text-transform:none; }
 @media(max-width:700px) { .tailscale-status-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .tailscale-status-cell:nth-child(2) { border-right:0; } .tailscale-status-cell:nth-child(-n+2) { border-bottom:1px solid var(--line); } }
+
+/* Live read-only Tailscale peer telemetry */
+.tailscale-peer-list { display:grid; border-top:1px solid var(--line); }
+.tailscale-peer { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:13px 2px; border-bottom:1px solid var(--line); }
+.tailscale-peer__identity { min-width:0; display:grid; gap:5px; }
+.tailscale-peer__identity strong { font:600 12px var(--mono); overflow-wrap:anywhere; }
+.tailscale-peer__identity small { color:var(--ink-3); font:10px var(--mono); overflow-wrap:anywhere; }
+.tailscale-peer__state { flex:none; color:var(--ink-3); font:10px var(--mono); letter-spacing:.08em; }
+.tailscale-peer__state.is-online { color:var(--mint, #7dedb1); }
+.tailscale-peer-empty { margin:0; padding:16px 2px; color:var(--ink-3); font:11px var(--mono); }
