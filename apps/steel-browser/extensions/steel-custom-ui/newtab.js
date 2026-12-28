@@ -567,16 +567,84 @@
 
   const tailscaleWorkspace = document.getElementById('tailscale-workspace');
   const tailscaleClose = document.getElementById('tailscale-workspace-close');
+  const tailscaleStatusUrl = 'http://tailscale-status:8765/api/status';
+  const tailscalePollEveryMs = 15000;
+  let tailscalePollTimer = null;
+  let tailscaleRequest = 0;
+
+  function renderTailscalePeers(peers) {
+    const list = document.getElementById('tailscale-peer-list');
+    if (!list) return;
+    list.replaceChildren();
+    if (!Array.isArray(peers) || peers.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'tailscale-peer-empty';
+      empty.textContent = 'No peer devices were returned by the local daemon.';
+      list.appendChild(empty);
+      return;
+    }
+    peers.forEach((peer) => {
+      const row = document.createElement('div');
+      row.className = 'tailscale-peer';
+      const identity = document.createElement('div');
+      identity.className = 'tailscale-peer__identity';
+      const name = document.createElement('strong');
+      name.textContent = peer.name || 'Unknown device';
+      const detail = document.createElement('small');
+      detail.textContent = [peer.ips?.join(', '), peer.os].filter(Boolean).join(' · ') || 'No device details';
+      identity.append(name, detail);
+      const state = document.createElement('span');
+      state.className = peer.online ? 'tailscale-peer__state is-online' : 'tailscale-peer__state';
+      state.textContent = peer.online ? 'ONLINE' : 'OFFLINE';
+      row.append(identity, state);
+      list.appendChild(row);
+    });
+  }
+
+  async function refreshTailscaleStatus() {
+    if (!tailscaleWorkspace || tailscaleWorkspace.hidden) return;
+    const requestId = ++tailscaleRequest;
+    const state = document.getElementById('tailscale-connection-state');
+    const note = document.getElementById('tailscale-status-note');
+    try {
+      const response = await fetch(tailscaleStatusUrl, { method: 'GET', cache: 'no-store', headers: { Accept: 'application/json' } });
+      const data = await response.json();
+      if (requestId !== tailscaleRequest || tailscaleWorkspace.hidden) return;
+      if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`);
+      const self = data.self || {};
+      document.getElementById('tailscale-tailnet').textContent = data.tailnet || 'Not reported';
+      document.getElementById('tailscale-device').textContent = self.name || 'Not reported';
+      document.getElementById('tailscale-address').textContent = (self.ips || []).join(', ') || 'Not reported';
+      const counts = data.peerCounts || {};
+      document.getElementById('tailscale-peers').textContent = `${counts.online ?? 0} online / ${counts.total ?? 0} total`;
+      state.textContent = data.backendState === 'Running' ? 'CONNECTED' : (data.backendState || 'UNKNOWN');
+      note.textContent = (data.health || []).join(' · ') || 'Live status received directly from the VPS Tailscale daemon (read-only).';
+      document.getElementById('tailscale-last-updated').textContent = `UPDATED ${new Date().toLocaleTimeString()}`;
+      renderTailscalePeers(data.peers);
+    } catch (error) {
+      if (requestId !== tailscaleRequest || tailscaleWorkspace.hidden) return;
+      state.textContent = 'ADAPTER UNAVAILABLE';
+      note.textContent = `No live status received: ${error.message}. Check the private adapter and tailscaled socket mount.`;
+      document.getElementById('tailscale-last-updated').textContent = 'SYNC FAILED';
+    }
+  }
+
   function openTailscaleWorkspace() {
     if (!tailscaleWorkspace) return;
     pluginDrawer.hidden = true;
     tailscaleWorkspace.hidden = false;
     document.documentElement.dataset.tailscaleWorkspaceOpen = 'true';
     emitDockEvent('workspace', { workspace: 'tailscale', open: true });
+    refreshTailscaleStatus();
+    if (tailscalePollTimer) clearInterval(tailscalePollTimer);
+    tailscalePollTimer = setInterval(refreshTailscaleStatus, tailscalePollEveryMs);
   }
   function closeTailscaleWorkspace() {
     if (!tailscaleWorkspace) return;
     tailscaleWorkspace.hidden = true;
+    tailscaleRequest += 1;
+    if (tailscalePollTimer) clearInterval(tailscalePollTimer);
+    tailscalePollTimer = null;
     document.documentElement.dataset.tailscaleWorkspaceOpen = 'false';
     emitDockEvent('workspace', { workspace: 'tailscale', open: false });
   }
