@@ -9,7 +9,8 @@
   ],
   "host_permissions": [
     "https://ingeniosity.tech/*",
-    "https://*.ingeniosity.tech/*"
+    "https://*.ingeniosity.tech/*",
+    "http://tailscale-status:8765/*"
   ],
   "action": {
     "default_title": "Open AVA007 Sidebar (Gateway \u00b7 Distortion \u00b7 Scroll Trace)"
