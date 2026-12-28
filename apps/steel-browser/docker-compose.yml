@@ -11,6 +11,28 @@
 # add 3000/9223 to a public security group or a Funnel.
 
 services:
+  tailscale-status:
+    build:
+      context: ./tailscale-status
+      dockerfile: Dockerfile
+    image: ava007-tailscale-status:local
+    container_name: ava007-tailscale-status
+    restart: unless-stopped
+    # Read-only LocalAPI socket access; no host port is published.
+    volumes:
+      - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - steel-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/healthz', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+
   steel-browser:
     build:
       context: .
