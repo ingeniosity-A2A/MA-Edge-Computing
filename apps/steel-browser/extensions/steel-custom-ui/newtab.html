@@ -496,6 +496,30 @@
         </details>
         <div class="gate-output__body" id="out-body"></div>
       </section>
+
+      <section class="tailscale-workspace" id="tailscale-workspace" aria-label="Tailscale workspace" hidden>
+        <header class="tailscale-workspace__header">
+          <div><span class="tailscale-eyebrow">AVA-007 / PRIVATE NETWORK</span><h1>Tailscale</h1><p>Private tailnet workspace</p></div>
+          <button type="button" class="tailscale-close" id="tailscale-workspace-close" aria-label="Close Tailscale workspace">×</button>
+        </header>
+        <div class="tailscale-workspace__body">
+          <div class="tailscale-section-head"><span>NETWORK STATUS</span><span class="tailscale-state" id="tailscale-connection-state">LOCAL STATUS NOT CONNECTED</span></div>
+          <div class="tailscale-status-grid">
+            <article class="tailscale-status-cell"><small>Tailnet</small><strong id="tailscale-tailnet">Not reported</strong></article>
+            <article class="tailscale-status-cell"><small>This device</small><strong id="tailscale-device">Not reported</strong></article>
+            <article class="tailscale-status-cell"><small>Address</small><strong id="tailscale-address">Not reported</strong></article>
+            <article class="tailscale-status-cell"><small>Peers</small><strong id="tailscale-peers">Not reported</strong></article>
+          </div>
+          <p class="tailscale-notice" id="tailscale-status-note">The browser extension has no verified connection to the local Tailscale daemon yet. No network state is being inferred or fabricated.</p>
+          <div class="tailscale-section-head"><span>LOCAL OPERATIONS</span><span>READ-ONLY COMMANDS</span></div>
+          <div class="tailscale-command-list">
+            <div><code>tailscale status</code><button type="button" data-ts-copy="tailscale status">Copy</button></div>
+            <div><code>tailscale ip -4</code><button type="button" data-ts-copy="tailscale ip -4">Copy</button></div>
+            <div><code>tailscale serve status</code><button type="button" data-ts-copy="tailscale serve status">Copy</button></div>
+          </div>
+          <p class="tailscale-footnote">Live status requires an authenticated, read-only adapter to the local Tailscale daemon.</p>
+        </div>
+      </section>
     </main>
   </div>
 
