@@ -76,6 +76,21 @@ UI surface, as built:
 - **Native side panel** — Gateway (Aperture + NUTRIENT.io), zero-AI Distortion
   (local WebGL2), and zero-AI Scroll Trace.
 
+### Tailscale workspace status adapter
+
+The browser Tailscale workspace reads live, read-only status from the VPS
+Tailscale daemon through `tailscale-status`, a small sidecar on the private
+Steel Docker network. The sidecar reads the host's
+`/var/run/tailscale/tailscaled.sock` LocalAPI socket and exposes only
+`GET /api/status` plus `GET /healthz`. It has no published host port and no
+policy, login, route, Serve, or node-mutation endpoints.
+
+The browser's client-to-VPS access remains tailnet-only (Steel Browser is
+reached over Tailscale). The sidecar hop is local to the VPS Docker network;
+Rustunnel is not required and remains undeployed. Do not expose the adapter
+directly to the public internet. Rebuild the stack with
+`./launch-stack.sh` after adapter or extension changes.
+
 ### Stream adapter
 
 `extensions/steel-custom-ui/exo-stream.js` is additive: it tails the gateway's
