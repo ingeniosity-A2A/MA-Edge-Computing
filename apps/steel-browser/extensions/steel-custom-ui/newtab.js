@@ -564,6 +564,34 @@
     statusDot.classList.toggle('is-orange', accent === 'orange');
   }
 
+
+  const tailscaleWorkspace = document.getElementById('tailscale-workspace');
+  const tailscaleClose = document.getElementById('tailscale-workspace-close');
+  function openTailscaleWorkspace() {
+    if (!tailscaleWorkspace) return;
+    pluginDrawer.hidden = true;
+    tailscaleWorkspace.hidden = false;
+    document.documentElement.dataset.tailscaleWorkspaceOpen = 'true';
+    emitDockEvent('workspace', { workspace: 'tailscale', open: true });
+  }
+  function closeTailscaleWorkspace() {
+    if (!tailscaleWorkspace) return;
+    tailscaleWorkspace.hidden = true;
+    document.documentElement.dataset.tailscaleWorkspaceOpen = 'false';
+    emitDockEvent('workspace', { workspace: 'tailscale', open: false });
+  }
+  if (tailscaleClose) tailscaleClose.addEventListener('click', closeTailscaleWorkspace);
+  document.querySelectorAll('[data-ts-copy]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const command = button.dataset.tsCopy;
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(command).then(() => {
+        button.textContent = 'Copied';
+        setTimeout(() => { button.textContent = 'Copy'; }, 1000);
+      }).catch(() => {});
+    });
+  });
+
   function renderPluginDrawer(pluginId) {
     const meta = PLUGINS[pluginId];
     if (!meta || pluginId === 'sidebar') {
@@ -642,7 +670,9 @@
     activeToolBtn = btn;
     positionBlueSpill(btn);
     updateStatusReadout(btn, 'blue');
-    if (btn.dataset.tool === 'sidebar') {
+    if (btn.dataset.tool === 'tailscale') {
+      openTailscaleWorkspace();
+    } else if (btn.dataset.tool === 'sidebar') {
       const isOpen = document.documentElement.dataset.sidebarOpen === 'true';
       setSidebarOpen(!isOpen, 'wave');
       pluginDrawer.hidden = true;
