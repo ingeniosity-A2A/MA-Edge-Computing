@@ -1,0 +1,19 @@
+{
+  "schema": "exoskeleton.shared.pointer/v1",
+  "registry_owner": "Exoskeleton",
+  "shared_registry": "../Exoskeleton/Dependencies/shared_dependency_registry.json",
+  "duckdb_index": "../Exoskeleton/Dependencies/dependency_index.db",
+  "headless_gh_agent": "../Exoskeleton/Dependencies/gh_headless_agent.py",
+  "ava007_pins": "../Ava-007/pins.github.json",
+  "ava007_gsap_firmware_revision": "4.0.0-beta.6+skills.aed9cfd3",
+  "ava007_gsap_firmware_bundle_sha256": "c002bdcd92fb6373343faef815565172f8e2e739194888862568ed47848c3c65",
+  "ava007_github_pins_sha256": "4c76b0c95625e17bee3b5084eb8568e68ca27643033dcfe3a507dbe693f52595",
+  "shared_registry_sha256": "585fce6868f2685c1edddf82ec9fa6d90dd8167cb543ae5752c7b124fb64e0c1",
+  "sharing_repos": [
+    "exoskeleton",
+    "ava-007",
+    "cybernetic-ava007",
+    "ava007-omni-os",
+    "ma-edge-computing"
+  ]
+}
